@@ -64,7 +64,7 @@ v6 原包（Banknote Scout 名的 v5 及 v6）仍保留在同目录，仅作历�
 ## 2. 离上架还差的事（按顺序）
 
 1. **AI 视觉识别后端部署**：❌ 代码已于 2026-12-02 建成（见第 2 节之二），**尚未部署、
-   尚未上线**。技术同事的自有服务器连不上 Google（地区限制），不能直接在上面部署；先用 Vankit 中转站做测试（见后端目录下的 `notescope-vankit-test-2026-12-07.md`：先确认模型对应关系、拿三张样张实测、小额试用；验证通过就用 Vankit，暂不买海外服务器。若验证不通过，再部署到海外服务器：Render 免费层，不用改代码；或租用的海外付费服务器，数十至约 100 元/年；若后端必须留在国内，改用通义千问，见后端目录下的 `notescope-qwen-swap-2026-12-07.md`，先拿三张样张实测）。
+   尚未上线**。技术同事的自有服务器连不上 Google（地区限制），不能直接在上面部署；先用 OneKit 中转站做测试（见后端目录下的 `notescope-onekit-test-2026-12-07.md`：先确认模型对应关系、拿三张样张实测、小额试用；验证通过就用 OneKit，暂不买海外服务器。若验证不通过，再部署到海外服务器：Render 免费层，不用改代码；或租用的海外付费服务器，数十至约 100 元/年；若后端必须留在国内，改用通义千问，见后端目录下的 `notescope-qwen-swap-2026-12-07.md`，先拿三张样张实测）。
    把 Xin 于 2026-12-05 给技术同事的 Gemini Key 以环境变量填进服务器，再把 App 里的 `BACKEND_URL` 设为部署地址，
    然后拿真钞实测一遍 AI 流程。不要对外宣称 AI 已上线，直到部署 + 实测通过。
 2. **价格来源**：⚠️ 155 条已接进 App（App 内 `notescope-uniapp-2026-12-07/utils/catalogue.js` 与 v8 各一份），来源见价格库文件（Xin 处留存，每条注明来源与日期）。
@@ -101,11 +101,11 @@ v6 原包（Banknote Scout 名的 v5 及 v6）仍保留在同目录，仅作历�
 - **次数限制（后端按 App 传来的 client_id + plan 强制）**：免费 3 次（总计）、
   试用每天 10 次、付费不限。注意：用量计数可持久化到 JSON 文件（`USAGE_FILE`，独立运行默认 `./data/usage.json`），
   重启不丢失；这仍只是成本护栏、不是计费系统，App 端也要同样限流并弹订阅页。
-- **部署后必须做的事**：按 `notescope-backend-2026-12-02/README.md` 先用 Vankit 中转站做测试（见后端目录下的 `notescope-vankit-test-2026-12-07.md`）；若验证不通过，再部署到海外服务器（Render 免费层或租用的海外付费服务器；技术同事自有服务器连不上 Google，不能直接在上面部署；若后端必须留在国内，改用通义千问，见 `notescope-qwen-swap-2026-12-07.md`）。
+- **部署后必须做的事**：按 `notescope-backend-2026-12-02/README.md` 先用 OneKit 中转站做测试（见后端目录下的 `notescope-onekit-test-2026-12-07.md`）；若验证不通过，再部署到海外服务器（Render 免费层或租用的海外付费服务器；技术同事自有服务器连不上 Google，不能直接在上面部署；若后端必须留在国内，改用通义千问，见 `notescope-qwen-swap-2026-12-07.md`）。
   把 Xin 于 2026-12-05 给技术同事的 Gemini Key 以**环境变量** `GEMINI_API_KEY` 填进服务器的环境变量
   （**绝不在代码、聊天或 App 里放 Key**；Xin 若轮换 Key 要同步更新服务器），
-  然后把 App 里的 `BACKEND_URL` 常量设为后端地址（如 Vankit 测试地址，或 Render 部署后的地址 `https://<your-service>.onrender.com`），再拿真钞实测一遍 AI 流程。
-  `BACKEND_URL` 为空时 App 自动退回手动核对，不会卡死。OpenRouter 中转已排除，不用；Vankit 正在测试，见 `notescope-vankit-test-2026-12-07.md`。
+  然后把 App 里的 `BACKEND_URL` 常量设为后端地址（如 OneKit 测试地址，或 Render 部署后的地址 `https://<your-service>.onrender.com`），再拿真钞实测一遍 AI 流程。
+  `BACKEND_URL` 为空时 App 自动退回手动核对，不会卡死。OpenRouter 中转已排除，不用；OneKit 正在测试，见 `notescope-onekit-test-2026-12-07.md`。
 - **隐私政策已同步**：`banknote-app-privacy-policy-2026-12-02.md` 已改成“照片上传到
   App 自己的识别服务器、由 Gemini 识别版别特征，识别后不存储”；旧版“照片不上传”
   的说法已废止。仍需填好生效日期与服务器地址后挂公开链接（开发者名 XinTong 与联系邮箱已填）。

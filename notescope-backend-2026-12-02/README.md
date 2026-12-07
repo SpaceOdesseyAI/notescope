@@ -1,9 +1,9 @@
-> **部署目标（2026-12-07 更新）：先用 Vankit 中转站做测试（见 `notescope-vankit-test-2026-12-07.md`）；验证通过就用 Vankit，暂不买海外服务器。验证不通过，再部署到海外服务器——Render 免费层（不用改代码），或租用的海外付费服务器（数十至约 100 元/年）。**
+> **部署目标（2026-12-07 更新）：先用 OneKit 中转站做测试（见 `notescope-onekit-test-2026-12-07.md`）；验证通过就用 OneKit，暂不买海外服务器。验证不通过，再部署到海外服务器——Render 免费层（不用改代码），或租用的海外付费服务器（数十至约 100 元/年）。**
 > 技术同事的自有服务器连不上 Google（地区限制），不能直接在上面部署；若后端必须留在国内服务器，改用通义千问，见本目录 `notescope-qwen-swap-2026-12-07.md`（先拿三张样张实测）。
 > 部署方法见下面 "Deploy overseas" 一节；实际部署只要满足三点：Node ≥ 18、
 > 环境变量 `GEMINI_API_KEY` 填真实密钥（绝不进代码）、`node server.js` 跑起来并对外暴露 HTTPS 地址。
 > 部署完成后把该 HTTPS 地址填进 App 的 `BACKEND_URL`。
-> 补充：先用 Vankit 中转站做测试，暂不买海外服务器；若 Vankit 验证不通过，再选 Render 免费层还是付费海外服务器，等技术同事回复。
+> 补充：先用 OneKit 中转站做测试，暂不买海外服务器；若 OneKit 验证不通过，再选 Render 免费层还是付费海外服务器，等技术同事回复。
 
 # NoteScope — Vision Identification Backend (2026-12-02)
 
@@ -166,11 +166,11 @@ https://aistudio.google.com/app/apikey (sign in with a Google account,
 click "Create API key"; no credit card is required for the free tier)
 and put it in the same env var.
 
-## Deploy: Vankit relay test first, overseas hosting as fallback (2026-12-07 decision)
+## Deploy: OneKit relay test first, overseas hosting as fallback (2026-12-07 decision)
 
 The colleague's own server **cannot reach Google** (region-restricted),
-so do **not** deploy there as-is. First test the Vankit relay (see
-`notescope-vankit-test-2026-12-07.md`); if it verifies, use Vankit and
+so do **not** deploy there as-is. First test the OneKit relay (see
+`notescope-onekit-test-2026-12-07.md`); if it verifies, use OneKit and
 skip buying an overseas server for now. If it does not verify, use one
 of the two overseas options below, both need no code changes:
 
@@ -181,7 +181,7 @@ of the two overseas options below, both need no code changes:
   identify timeout would fall back to manual check on a cold start —
   the friend called free hosting unstable for this reason.
 - **A paid overseas server** (tens to ~100 RMB/year) — Xin has agreed
-  to rent one if it guarantees stability. Only needed if the Vankit
+  to rent one if it guarantees stability. Only needed if the OneKit
   test does not verify; final choice (Render free tier vs paid server)
   still awaits the colleague's reply.
 
@@ -214,8 +214,8 @@ on banknotes — run the three sample notes first** (`red1928.jpg`,
 `notescope-uniapp-2026-12-07/static/samples/`). Full swap steps:
 `notescope-qwen-swap-2026-12-07.md` in this folder. If Qwen is used,
 the privacy policy must say Alibaba Bailian (DashScope) instead of
-Google Gemini. OpenRouter and the Vankit relay are ruled out
-(unverified on banknotes; Vankit's 'Gemini 4' names look like relay
+Google Gemini. OpenRouter and the OneKit relay are ruled out
+(unverified on banknotes; OneKit's 'Gemini 4' names look like relay
 aliases, not official Google models) — do not use them.
 
 Other hosts that also work unchanged (plain long-running Node

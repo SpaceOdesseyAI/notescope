@@ -2,7 +2,7 @@
  * NoteScope configuration.
  *
  * BACKEND_URL — set this to the deployed vision-backend URL before
- * listing (see notescope-backend-2026-12-02/README.md — Vankit relay
+ * listing (see notescope-backend-2026-12-02/README.md — OneKit relay
  * test first, overseas hosting as fallback; the colleague's own server
  * cannot reach Google).
  * While empty, the app falls back to the manual feature check, exactly

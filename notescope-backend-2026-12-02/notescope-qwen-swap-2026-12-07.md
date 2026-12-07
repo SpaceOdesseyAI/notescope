@@ -1,7 +1,7 @@
 # NoteScope 后端：Gemini 换通义千问（Qwen）方案
 
 > 给技术同事的切换说明。只在“后端必须留在国内服务器、连不上 Google”时用。
-> 先用 Vankit 中转站做测试（见 `notescope-vankit-test-2026-12-07.md`）；验证不通过、且后端必须留在国内时才用本文件。能部署到海外时优先走 Render / Railway 海外免费层：不用改代码，Gemini 密钥直接能用。
+> 先用 OneKit 中转站做测试（见 `notescope-onekit-test-2026-12-07.md`）；验证不通过、且后端必须留在国内时才用本文件。能部署到海外时优先走 Render / Railway 海外免费层：不用改代码，Gemini 密钥直接能用。
 > 本文件只改视觉识别这一处：限流、缓存、`/health`、价格库都不动。
 
 ## 结论
@@ -83,7 +83,7 @@ async function callQwen(images) {
 1. 用包里三张样张跑通：`red1928.jpg` 应识别为 1928 B 版 $2 红章（对应价格 $95–$175）、`silver1935`、`two1976`，结果要和目录一致；再加一张英国或加拿大纸币样张。
 2. 同一张照片扫两次，结果必须完全一致（缓存 + 温度 0）。
 3. 断网/无 key 时 `/identify` 应返回 503，不崩溃。
-4. 以上都通过，再通知 Xin 做真机测试；通不过就先别切，继续用当前方案（Vankit 测试，或 Render + Gemini）。
+4. 以上都通过，再通知 Xin 做真机测试；通不过就先别切，继续用当前方案（OneKit 测试，或 Render + Gemini）。
 
 ## 别忘了改隐私政策
 

@@ -25,7 +25,7 @@ model.
 | `notescope-screenshots/` | 6 promo screenshot drafts (new iOS style; retake on a real device) |
 | `notescope-icon/` | A版 icon, all platform sizes (1024×1024 for the build) |
 | `notescope-backend-2026-12-02/notescope-qwen-swap-2026-12-07.md` | Qwen fallback switch guide (only if the backend must stay in China) |
-| `notescope-backend-2026-12-02/notescope-vankit-test-2026-12-07.md` | Vankit relay test checklist (testing first; do not buy a server yet) |
+| `notescope-backend-2026-12-02/notescope-onekit-test-2026-12-07.md` | OneKit relay test checklist (testing first; do not buy a server yet) |
 
 ## Backend — run it
 
