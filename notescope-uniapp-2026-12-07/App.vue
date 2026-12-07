@@ -10,11 +10,11 @@ export default {
 </script>
 
 <style>
-/* Global page background — matches the v8 web preview (Apple system grey). */
+/* Global page background — Stitch design system: #F5F5F7 grouped canvas. */
 page {
-  background-color: #f2f2f7;
-  color: #1d1d1f;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+  background-color: #f5f5f7;
+  color: #1c1c1e;
+  font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text",
     "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

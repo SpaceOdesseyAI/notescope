@@ -79,33 +79,35 @@ export default {
 
 <style>
 :root{
-  --bg:#f2f2f7; --surface:#ffffff; --surface-2:#fbfbfd;
-  --ink:#000000; --ink-2:#3c3c43; --muted:#6d6d72; --faint:#8e8e93;
+  --bg:#f5f5f7; --surface:#ffffff; --surface-2:#f9f9fb;
+  --ink:#1c1c1e; --ink-2:#3c3c43; --muted:#636366; --faint:#8e8e93;
   --line:rgba(60,60,67,.12); --line-strong:rgba(60,60,67,.29);
-  --accent:#e8a100; --link:#007aff; --green:#248a3d; --green-bg:#e8f6ec;
-  --amber:#b25e09; --amber-bg:#fdf3e3; --danger:#d70015;
-  --r-md:12px; --r-lg:16px; --r-xl:20px; --r-pill:999px;
-  --shadow:0 4px 24px rgba(0,0,0,.06);
+  --primary:#8d4b00; --accent:#f59e0b; --on-accent:#1c1408; --link:#007aff; --green:#006b2c; --green-bg:#e7f5e3;
+  --amber:#8d4b00; --amber-bg:#ffede3; --danger:#d70015;
+  --r-md:14px; --r-lg:16px; --r-xl:22px; --r-pill:999px;
+  --shadow:0 2px 10px rgba(28,28,30,.04);
+  --font-display:"Mulish",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Instrument Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#000000; --surface:#1c1c1e; --surface-2:#2c2c2e;
-    --ink:#ffffff; --ink-2:#ebebf5; --muted:#a1a1a6; --faint:#8e8e93;
+    --bg:#121214; --surface:#1c1c1e; --surface-2:#242426;
+    --ink:#f5f5f7; --ink-2:#ebebf5; --muted:#aeaeb2; --faint:#8e8e93;
     --line:rgba(255,255,255,.14); --line-strong:rgba(255,255,255,.3);
-    --accent:#ffb340; --link:#2997ff; --green:#30d158; --green-bg:rgba(48,209,88,.14);
-    --amber:#ffb340; --amber-bg:rgba(255,179,64,.14); --danger:#ff6961;
+    --primary:#ffb77d; --accent:#f59e0b; --on-accent:#1c1408; --link:#2997ff; --green:#30d158; --green-bg:rgba(48,209,88,.14);
+    --amber:#ffb77d; --amber-bg:rgba(255,179,64,.14); --danger:#ff6961;
     --shadow:0 4px 24px rgba(0,0,0,.5);
   }
 }
 *{box-sizing:border-box;}
 page{background:var(--bg);}
-.wrap{max-width:430px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink);line-height:1.5;}
+.wrap{max-width:430px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom));font-family:var(--font-body);-webkit-font-smoothing:antialiased;color:var(--ink);line-height:1.5;}
 .nav-header{padding:calc(12px + env(safe-area-inset-top)) 4px 12px;}
-.nav-title{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;}
+.nav-title{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;}
 .nav-subtitle{margin-top:2px;font-size:15px;color:var(--muted);}
 .btn{appearance:none;border:0;border-radius:12px;font-size:17px;font-weight:600;padding:12px 20px;display:flex;align-items:center;justify-content:center;min-height:50px;font-family:inherit;cursor:pointer;}
 .btn:active{transform:scale(.98);opacity:.85;}
-.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary{background:var(--primary);color:#fff;}
 .col-total{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:8px;}
 .col-total .t{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
 .col-total .s{color:var(--muted);font-size:14px;}

@@ -12,17 +12,18 @@
         <!-- ===== Capture zone: dark viewfinder ===== -->
         <view id="captureZone" v-if="!front">
           <view class="viewfinder">
+            <view class="vf-top">
+              <view class="vf-pill">NoteScope</view>
+              <button class="vf-lib" @click="chooseFromLibrary('front')" aria-label="Choose from Library">Library</button>
+            </view>
             <view class="vf"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></view>
             <view class="vf-note">
               <view class="vf-glyph">$</view>
-              <view class="vf-title">Snap a banknote</view>
+              <view class="vf-title">Snap a banknote to identify it</view>
               <view class="vf-sub">All four corners in frame.</view>
             </view>
             <view class="shutter-row">
-              <button class="shutter" @click="takePhoto('front')" aria-label="Take photo"></button>
-            </view>
-            <view class="capture-actions">
-              <button class="btn btn-ghost" @click="chooseFromLibrary('front')">Choose from Library</button>
+              <button class="shutter" @click="takePhoto('front')" aria-label="Take photo"><view class="shutter-inner"></view></button>
             </view>
           </view>
           <view class="hint">Photo sent for identification only.</view>
@@ -181,15 +182,25 @@
             <view :class="result.badgeCls">● {{ result.badgeTxt }}</view>
             <view class="badge badge-same">Rescan same photo · Same result</view>
           </view>
+          <view class="result-eyebrow">Banknote Identified</view>
           <view class="result-title">{{ result.title }}</view>
           <view class="en" v-if="result.sub">{{ result.sub }}</view>
           <image v-if="front" class="result-img" :src="front" mode="aspectFill" />
           <!-- Price hero: range, midpoint, dealer buy range -->
           <view class="price-hero" v-if="result.kind === 'us' && result.saveItem && result.saveItem.low != null">
-            <view class="ph-label">Reference value</view>
+            <view class="ph-label">Reference Price Range</view>
             <view class="ph-range">{{ rangeTextStr(result.saveItem.low, result.saveItem.high) }}</view>
-            <view class="ph-mid">Midpoint {{ moneyStr(result.saveItem.mid) }}</view>
-            <view class="ph-dealer"><text class="ph-dealer-k">Dealer buy range</text><text class="ph-dealer-v">{{ rangeTextStr(Math.round(result.saveItem.mid * 0.6), Math.round(result.saveItem.mid * 0.75)) }}</text></view>
+            <view class="ph-sub2">Estimated collector value · {{ gradeLabel }}</view>
+            <view class="ph-grid">
+              <view class="ph-cell">
+                <view class="ph-cell-k">Midpoint</view>
+                <view class="ph-cell-v">{{ moneyStr(result.saveItem.mid) }}</view>
+              </view>
+              <view class="ph-cell">
+                <view class="ph-cell-k">Dealer Buy Range</view>
+                <view class="ph-cell-v">{{ rangeTextStr(Math.round(result.saveItem.mid * 0.6), Math.round(result.saveItem.mid * 0.75)) }}</view>
+              </view>
+            </view>
             <view class="ph-sub">60–75% of the midpoint.</view>
           </view>
           <!-- Differentiator 1: same note, same price -->
@@ -1458,68 +1469,79 @@ export default {
 };
 </script>
 <style>
-/* ===== NoteScope iOS-native redesign =====
-   Apple Human Interface Guidelines: system grouped background, large
-   titles, grouped lists, 16pt cards, system font, safe-area insets,
-   44pt minimum touch targets. Brand accent = amber from the A版 icon
-   (#E8A100); links use iOS blue (#007AFF). */
+/* ===== NoteScope iOS-native redesign — Stitch design system =====
+   Tokens from the confirmed Stitch design (2026-12-07): light grouped
+   background #F5F5F7, white cards, primary #8D4B00 (buttons), accent
+   #F59E0B (badges, viewfinder brackets, highlights), trust green
+   #006B2C / #E7F5E3, camera surface #121214. Fonts: Mulish for
+   display/headlines, Instrument Sans for body, Spline Sans Mono for
+   prices — with system fallbacks (fonts are not bundled). */
 :root{
-  --bg:#f2f2f7;
+  --bg:#f5f5f7;
   --surface:#ffffff;
-  --surface-2:#fbfbfd;
-  --ink:#000000;
+  --surface-2:#f9f9fb;
+  --ink:#1c1c1e;
   --ink-2:#3c3c43;
-  --muted:#6d6d72;
+  --muted:#636366;
   --faint:#8e8e93;
   --line:rgba(60,60,67,.12);
   --line-strong:rgba(60,60,67,.29);
-  --accent:#e8a100;
-  --accent-press:#c78d00;
-  --accent-soft:#fff6db;
+  --primary:#8d4b00;
+  --primary-press:#6e3a00;
+  --accent:#f59e0b;
+  --on-accent:#1c1408;
+  --accent-soft:#ffede3;
   --link:#007aff;
-  --green:#248a3d;
-  --green-bg:#e8f6ec;
-  --amber:#b25e09;
-  --amber-bg:#fdf3e3;
+  --green:#006b2c;
+  --green-bg:#e7f5e3;
+  --green-ink:#003914;
+  --amber:#8d4b00;
+  --amber-bg:#ffede3;
   --danger:#d70015;
-  --chip:#eef4fd;
-  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-pill:999px;
-  --shadow:0 4px 24px rgba(0,0,0,.06);
+  --chip:#efeff2;
+  --r-sm:6px; --r-md:14px; --r-lg:16px; --r-xl:22px; --r-pill:999px;
+  --shadow:0 2px 10px rgba(28,28,30,.04);
+  --font-display:"Mulish",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Instrument Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --font-mono:"Spline Sans Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#000000;
+    --bg:#121214;
     --surface:#1c1c1e;
-    --surface-2:#2c2c2e;
-    --ink:#ffffff;
+    --surface-2:#242426;
+    --ink:#f5f5f7;
     --ink-2:#ebebf5;
-    --muted:#a1a1a6;
+    --muted:#aeaeb2;
     --faint:#8e8e93;
     --line:rgba(255,255,255,.14);
     --line-strong:rgba(255,255,255,.3);
-    --accent:#ffb340;
-    --accent-press:#e8a100;
+    --primary:#ffb77d;
+    --primary-press:#f59e0b;
+    --accent:#f59e0b;
+    --on-accent:#1c1408;
     --accent-soft:rgba(255,179,64,.14);
     --link:#2997ff;
     --green:#30d158;
     --green-bg:rgba(48,209,88,.14);
-    --amber:#ffb340;
+    --green-ink:#30d158;
+    --amber:#ffb77d;
     --amber-bg:rgba(255,179,64,.14);
     --danger:#ff6961;
-    --chip:rgba(41,151,255,.16);
+    --chip:rgba(255,255,255,.12);
     --shadow:0 4px 24px rgba(0,0,0,.5);
   }
 }
 *{box-sizing:border-box;}
 html,body{overflow-x:hidden;}
 page{background:var(--bg);}
-.wrap{max-width:430px;margin:0 auto;padding:0 16px calc(190px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink);line-height:1.5;}
+.wrap{max-width:430px;margin:0 auto;padding:0 16px calc(190px + env(safe-area-inset-bottom));font-family:var(--font-body);-webkit-font-smoothing:antialiased;color:var(--ink);line-height:1.5;}
 button{min-height:44px;}
 .photo-img,.sample-img,.col-img,.result-img{max-width:100%;display:block;}
 
 /* ===== Large-title header ===== */
 .nav-header{padding:calc(12px + env(safe-area-inset-top)) 4px 12px;}
-.nav-title{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;}
+.nav-title{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;}
 .nav-subtitle{margin-top:2px;font-size:15px;color:var(--muted);}
 .usage-line{display:inline-block;margin-top:10px;background:var(--chip);color:var(--ink-2);border-radius:var(--r-pill);padding:6px 12px;font-size:13px;font-weight:600;}
 
@@ -1532,30 +1554,33 @@ button{min-height:44px;}
 /* ===== Buttons ===== */
 .btn{appearance:none;border:0;cursor:pointer;border-radius:var(--r-md);font-size:17px;font-weight:600;padding:12px 20px;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;transition:opacity .15s ease,transform .1s ease;font-family:inherit;}
 .btn:active{transform:scale(.98);opacity:.85;}
-.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary{background:var(--primary);color:#fff;}
 .btn-primary:disabled{background:var(--faint);cursor:default;}
 .btn-ghost{background:rgba(120,120,128,.12);color:var(--link);}
 .btn-small{min-height:44px;font-size:15px;padding:8px 16px;}
 .btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px;}
 .btn-row .btn{width:100%;}
 
-/* ===== Dark viewfinder (capture) ===== */
-.viewfinder{position:relative;background:#000;border-radius:var(--r-lg);padding:28px 20px 20px;text-align:center;overflow:hidden;}
-.vf{position:absolute;inset:14px 18px;pointer-events:none;}
-.vf i{position:absolute;width:28px;height:28px;border:0 solid #fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6));}
+/* ===== Dark viewfinder (capture) — Stitch: full-bleed #121214 camera
+   surface, amber corner brackets, big circular shutter ===== */
+.viewfinder{position:relative;background:#121214;border-radius:var(--r-xl) var(--r-xl) 0 0;margin:-20px -16px 0;padding:20px 20px 24px;text-align:center;overflow:hidden;min-height:420px;display:flex;flex-direction:column;}
+.vf-top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.vf-pill{display:inline-flex;align-items:center;gap:4px;background:#1c1c1e;border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:var(--r-pill);padding:8px 14px;font-size:13px;font-weight:600;}
+.vf-lib{appearance:none;border:1px solid rgba(255,255,255,.15);background:#1c1c1e;color:#fff;border-radius:var(--r-pill);padding:8px 14px;font-size:13px;font-weight:600;min-height:36px;cursor:pointer;font-family:inherit;}
+.vf{position:absolute;inset:64px 18px 120px;pointer-events:none;z-index:1;}
+.vf i{position:absolute;width:28px;height:28px;border:0 solid var(--accent);filter:drop-shadow(0 1px 4px rgba(0,0,0,.6));}
 .vf .tl{top:0;left:0;border-top-width:3px;border-left-width:3px;border-top-left-radius:10px;}
 .vf .tr{top:0;right:0;border-top-width:3px;border-right-width:3px;border-top-right-radius:10px;}
 .vf .bl{bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;border-bottom-left-radius:10px;}
 .vf .br{bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;border-bottom-right-radius:10px;}
-.vf-note{padding:8px 12px 0;}
-.vf-glyph{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:var(--accent);color:#fff;font-size:38px;font-weight:700;display:flex;align-items:center;justify-content:center;}
-.vf-title{color:#fff;font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px;}
+.vf-note{position:relative;z-index:2;padding:8px 12px 0;margin:auto 0;}
+.vf-glyph{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:38px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.vf-title{color:#fff;font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px;}
 .vf-sub{color:rgba(255,255,255,.72);font-size:15px;line-height:1.5;max-width:280px;margin:0 auto;}
-.shutter-row{display:flex;justify-content:center;margin:22px 0 14px;}
-.shutter{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:var(--accent);cursor:pointer;padding:0;box-shadow:0 0 0 4px rgba(255,255,255,.25);}
+.shutter-row{position:relative;z-index:2;display:flex;justify-content:center;margin:22px 0 0;}
+.shutter{width:80px;height:80px;border-radius:50%;border:4px solid var(--accent);background:rgba(18,18,20,.4);cursor:pointer;padding:5px;box-shadow:0 0 0 4px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;}
+.shutter-inner{width:100%;height:100%;border-radius:50%;background:#fff;}
 .shutter:active{transform:scale(.94);}
-.viewfinder .capture-actions{display:flex;justify-content:center;margin-top:4px;}
-.viewfinder .capture-actions .btn{background:rgba(255,255,255,.14);color:#fff;}
 .viewfinder .hint{margin-top:12px;font-size:13px;color:rgba(255,255,255,.55);line-height:1.5;}
 .hint{margin-top:12px;font-size:13px;color:var(--faint);line-height:1.5;text-align:center;}
 
@@ -1632,23 +1657,27 @@ button{min-height:44px;}
 .badge-ok{background:var(--green-bg);color:var(--green);}
 .badge-warn{background:var(--amber-bg);color:var(--amber);}
 .badge-same{background:var(--chip);color:var(--link);}
-.result .result-title{margin:12px 0 2px;font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.25;}
+.result-eyebrow{margin:12px 0 2px;font-size:13px;font-weight:600;color:var(--primary);}
+.result .result-title{margin:0 0 2px;font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.25;}
 .result .en{color:var(--muted);font-size:15px;margin:0;}
 .result-img{width:100%;height:180px;object-fit:cover;border-radius:var(--r-lg);margin-top:12px;}
-/* Price hero — the value, front and center */
-.price-hero{margin-top:16px;background:var(--accent-soft);border:1px solid rgba(232,161,0,.35);border-radius:var(--r-lg);padding:18px 16px;text-align:center;}
-.ph-label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
-.ph-range{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;}
-.ph-mid{margin-top:2px;color:var(--ink-2);font-size:15px;font-variant-numeric:tabular-nums;}
-.ph-dealer{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(232,161,0,.25);font-size:15px;}
-.ph-dealer-k{color:var(--ink-2);font-weight:600;}
-.ph-dealer-v{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;}
-.ph-sub{margin-top:4px;font-size:13px;color:var(--muted);line-height:1.5;}
-/* Same note, same price banner */
-.same-banner{display:flex;gap:10px;align-items:flex-start;margin-top:12px;background:var(--green-bg);border-radius:var(--r-md);padding:12px;}
-.same-ico{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;}
-.same-txt{font-size:14px;line-height:1.55;color:var(--ink-2);}
-.same-b{color:var(--ink);font-weight:700;}
+/* Price hero — Stitch price card: white card, big display range,
+   two-column midpoint / dealer buy range, trust pill below */
+.price-hero{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 16px;box-shadow:var(--shadow);}
+.ph-label{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;}
+.ph-range{font-family:var(--font-display);font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums;}
+.ph-sub2{margin-top:4px;font-size:15px;color:var(--muted);line-height:1.5;}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);}
+.ph-cell{padding:0 4px;}
+.ph-cell + .ph-cell{border-left:1px solid var(--line);padding-left:16px;}
+.ph-cell-k{font-size:13px;font-weight:600;color:var(--muted);}
+.ph-cell-v{margin-top:2px;font-family:var(--font-display);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;}
+.ph-sub{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.5;}
+/* Same note, same price — Stitch green trust pill */
+.same-banner{display:inline-flex;gap:8px;align-items:center;margin-top:12px;background:var(--green-bg);color:var(--green-ink);border-radius:var(--r-pill);padding:8px 14px;}
+.same-ico{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.same-txt{font-size:13px;line-height:1.4;font-weight:600;color:var(--green-ink);}
+.same-b{color:var(--green-ink);font-weight:700;}
 /* Spec table — iOS grouped list */
 .spec{margin:16px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--surface);}
 .spec .srow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--line);}

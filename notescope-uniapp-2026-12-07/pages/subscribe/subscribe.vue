@@ -1,12 +1,19 @@
 <template>
   <view class="wrap sub-wrap">
-    <!-- ===== iOS large-title header ===== -->
+    <!-- ===== iOS large-title header (Stitch: "Identify Every Banknote") ===== -->
     <view class="nav-header">
-      <view class="nav-title">NoteScope Premium</view>
-      <view class="nav-subtitle">Unlimited identifications · Cancel anytime</view>
+      <view class="nav-title">Identify Every Banknote</view>
+      <view class="nav-subtitle">Get instant US and world banknote identification with collector and dealer price ranges.</view>
     </view>
 
     <view class="paywall-note show" v-if="paywallMsg">{{ paywallMsg }}</view>
+
+    <!-- Benefits — Stitch: three rows, one card -->
+    <view class="benefits">
+      <view class="benefit"><text class="b-ico">◉</text><text class="b-txt">Unlimited camera scans &amp; instant ID</text></view>
+      <view class="benefit"><text class="b-ico">$</text><text class="b-txt">Reference, midpoint &amp; dealer buy ranges</text></view>
+      <view class="benefit"><text class="b-ico">▤</text><text class="b-txt">Save unlimited notes to your collection</text></view>
+    </view>
 
     <view class="lede">Two plans, same access. Free: 3 total · Trial: 10/day · Subscribed: unlimited.</view>
     <view class="plan-now">{{ planNowText }}</view>
@@ -146,40 +153,52 @@ export default {
 </script>
 
 <style>
-/* ===== NoteScope Premium — iOS-native paywall ===== */
+/* ===== NoteScope Premium — Stitch design system =====
+   Tokens from the confirmed Stitch design (2026-12-07): background
+   #F5F5F7, white cards, primary #8D4B00 (buttons), accent #F59E0B
+   (Best Value badge, best-plan border), trust green #006B2C. */
 :root{
-  --bg:#f2f2f7; --surface:#ffffff; --surface-2:#fbfbfd;
-  --ink:#000000; --ink-2:#3c3c43; --muted:#6d6d72; --faint:#8e8e93;
+  --bg:#f5f5f7; --surface:#ffffff; --surface-2:#f9f9fb;
+  --ink:#1c1c1e; --ink-2:#3c3c43; --muted:#636366; --faint:#8e8e93;
   --line:rgba(60,60,67,.12);
-  --accent:#e8a100; --accent-press:#c78d00; --accent-soft:#fff6db;
-  --link:#007aff; --green:#248a3d; --green-bg:#e8f6ec;
-  --amber:#b25e09; --amber-bg:#fdf3e3;
-  --r-md:12px; --r-lg:16px; --r-xl:20px; --r-pill:999px;
-  --shadow:0 4px 24px rgba(0,0,0,.06);
+  --primary:#8d4b00; --primary-press:#6e3a00;
+  --accent:#f59e0b; --on-accent:#1c1408; --accent-soft:#ffede3;
+  --link:#007aff; --green:#006b2c; --green-bg:#e7f5e3;
+  --amber:#8d4b00; --amber-bg:#ffede3;
+  --r-md:14px; --r-lg:16px; --r-xl:22px; --r-pill:999px;
+  --shadow:0 2px 10px rgba(28,28,30,.04);
+  --font-display:"Mulish",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Instrument Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#000000; --surface:#1c1c1e; --surface-2:#2c2c2e;
-    --ink:#ffffff; --ink-2:#ebebf5; --muted:#a1a1a6; --faint:#8e8e93;
+    --bg:#121214; --surface:#1c1c1e; --surface-2:#242426;
+    --ink:#f5f5f7; --ink-2:#ebebf5; --muted:#aeaeb2; --faint:#8e8e93;
     --line:rgba(255,255,255,.14);
-    --accent:#ffb340; --accent-press:#e8a100; --accent-soft:rgba(255,179,64,.14);
+    --primary:#ffb77d; --primary-press:#f59e0b;
+    --accent:#f59e0b; --on-accent:#1c1408; --accent-soft:rgba(255,179,64,.14);
     --link:#2997ff; --green:#30d158; --green-bg:rgba(48,209,88,.14);
-    --amber:#ffb340; --amber-bg:rgba(255,179,64,.14);
+    --amber:#ffb77d; --amber-bg:rgba(255,179,64,.14);
     --shadow:0 4px 24px rgba(0,0,0,.5);
   }
 }
 *{box-sizing:border-box;}
 page{background:var(--bg);}
-.wrap{max-width:430px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink);line-height:1.5;}
+.wrap{max-width:430px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom));font-family:var(--font-body);-webkit-font-smoothing:antialiased;color:var(--ink);line-height:1.5;}
 .nav-header{padding:calc(12px + env(safe-area-inset-top)) 4px 12px;}
-.nav-title{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;}
-.nav-subtitle{margin-top:2px;font-size:15px;color:var(--muted);}
+.nav-title{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;}
+.nav-subtitle{margin-top:4px;font-size:15px;color:var(--muted);line-height:1.5;}
 .lede{color:var(--muted);margin:4px 4px 16px;font-size:15px;line-height:1.55;}
+/* Benefits card — Stitch: three icon rows in one white card */
+.benefits{display:flex;flex-direction:column;gap:16px;margin:0 0 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow);}
+.benefit{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--ink);}
+.b-ico{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--primary);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.b-txt{flex:1;line-height:1.45;}
 .plan-now{margin:0 0 16px;font-size:15px;font-weight:600;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;line-height:1.55;}
 .plan-cards{display:flex;flex-direction:column;gap:16px;margin-bottom:16px;}
 .plan-card{border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 16px;background:var(--surface);position:relative;box-shadow:var(--shadow);}
 .plan-card.best{border:2px solid var(--accent);}
-.plan-badge{position:absolute;top:-11px;right:14px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;border-radius:var(--r-pill);padding:4px 10px;}
+.plan-badge{position:absolute;top:-11px;right:14px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;border-radius:var(--r-pill);padding:4px 10px;}
 .plan-h{margin:0;font-size:17px;font-weight:600;color:var(--muted);}
 .p-price{margin:4px 0;font-size:34px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
 .p-per{font-size:15px;font-weight:500;color:var(--muted);}
@@ -189,7 +208,7 @@ page{background:var(--bg);}
 .plan-card .btn{width:100%;}
 .btn{appearance:none;border:0;border-radius:var(--r-md);font-size:17px;font-weight:600;padding:12px 20px;line-height:1.2;display:flex;align-items:center;justify-content:center;min-height:50px;font-family:inherit;cursor:pointer;}
 .btn:active{transform:scale(.98);opacity:.85;}
-.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary{background:var(--primary);color:#fff;}
 .btn-primary:disabled{background:var(--faint);}
 .paywall-note{display:block;margin:0 0 12px;border-radius:var(--r-md);padding:12px;font-size:15px;line-height:1.6;background:var(--amber-bg);color:var(--ink-2);font-weight:500;}
 .plan-msg{display:block;margin:0 0 12px;font-size:15px;line-height:1.6;color:var(--green);font-weight:500;}

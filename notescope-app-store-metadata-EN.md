@@ -63,10 +63,10 @@ Writing rules (do not break them): the first sentence must be the flea-market sc
 
 ## 5. Screenshots — brief for retaking on a real device
 
-Take real screenshots from the app on a real iPhone. Do not submit the design renders in `notescope-screenshots/` — they show the approved new UI but are renders, not real-device captures. Required sizes: 6.5" 1284×2778 (mandatory) and 5.5" 1242×2208. Order follows the user's decision flow, one big headline per shot:
+Take real screenshots from the app on a real iPhone. Do not submit the design renders in `notescope-screenshots/` — they are AI design drafts in the confirmed Stitch style (iOS-native, large titles, white cards on #F5F5F7, amber accent #F59E0B), not real-device captures. Model the retakes on them: same screens, same headlines, same prices. Required sizes: 6.5" 1284×2778 (mandatory) and 5.5" 1242×2208. Order follows the user's decision flow, one big headline per shot:
 
-1. **Snap it. Know it.** — `AI identifies your note in seconds.` Capture the camera viewfinder aligned on a $10 note, all four corners visible.
-2. **A clear answer, not a guess.** — `Prices from our verified library — never a new guess each time.` Result spec sheet for the 1928 $2 red-seal note, reference price $95–$175 visible.
+1. **Snap it. Know it.** — `AI identifies your note in seconds.` Dark full-screen camera viewfinder (#121214) with amber corner brackets, a 1928 US $2 note in frame, big circular shutter button, hint "Snap a banknote to identify it".
+2. **A clear answer, not a guess.** — `Prices from our verified library — never a new guess each time.` Result card for the 1928 $2 red-seal note: reference price $95–$175, midpoint $130, dealer buy range $78–$98, green "Same note, same price" pill.
 3. **Know before you buy.** — `See what a dealer would pay — not just an average price.` Price area with the dealer buy range highlighted (example $78–$98).
 4. **Same note. Same price.** — `Repeat scans never change the range — prices come from our verified library, not a new guess each time.` Same note scanned twice, identical range shown stacked vertically (SCAN 1 above SCAN 2) for readability at phone width.
 5. **Your collection, organized.** — `Serial numbers, dates, total reference value.` Collection list with thumbnails, serial numbers, dates and the total at the top.

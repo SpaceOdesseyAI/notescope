@@ -1,7 +1,7 @@
 # Screenshots — design drafts in the new iOS-native style (2026-12-07)
 
 The six PNGs here are **design drafts** of the approved iOS-native
-redesign (American English copy, native tab bar, amber accent #E8A100),
+redesign (American English copy, native tab bar, amber accent #F59E0B),
 following the brief in `notescope-app-store-metadata-EN.md` section 5:
 
 1. `01-snap-it-know-it.png` — "Snap it. Know it."
@@ -18,4 +18,4 @@ the TestFlight build, modelled on these drafts:
 - 5.5" — 1242×2208
 
 At least half the screenshots per device must show the real app in use.
-The drafts are rendered at 780 px wide (390pt @2x) for layout review only.
+The drafts are rendered at 1008 px wide for layout review only.
