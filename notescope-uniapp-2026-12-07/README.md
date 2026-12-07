@@ -94,7 +94,7 @@ terms and the catalog are unchanged.
 
 ## 4. Configure before submitting
 
-1. **Deploy the backend** (`notescope-backend-2026-12-02/` — OneKit relay test first, overseas server as fallback, per its README; the colleague's own server
+1. **Deploy the backend** (`notescope-backend-2026-12-02/` — Vankit relay test first, overseas server as fallback, per its README; the colleague's own server
    cannot reach Google) with Xin's Gemini key (given to the colleague on 2026-12-05) as `GEMINI_API_KEY`, then set
    `BACKEND_URL` in `utils/config.js` to the deployed URL. Re-test AI
    identification on a real phone with a real note.

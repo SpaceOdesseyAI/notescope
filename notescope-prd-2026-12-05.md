@@ -97,7 +97,7 @@ NoteScope 的一句话定位：**拍照就知道这张旧纸币值不值、值�
 ## 8. 技术架构
 
 - **App**：uni-app（Vue 3）工程 `notescope-uniapp-2026-12-07/`，打包用 HBuilderX 出 iOS 原生包。
-- **后端**：`notescope-backend-2026-12-02/server.js`，零依赖 Node ≥ 18 单文件；部署先用 OneKit 中转站做测试（见后端目录下的 `notescope-onekit-test-2026-12-07.md`：先确认模型对应关系、拿三张样张实测；验证不通过再部署到海外服务器：Render 免费层或租用的海外付费服务器；技术同事自有服务器连不上 Google，不能直接部署；国内备选通义千问，见后端目录下的 `notescope-qwen-swap-2026-12-07.md`，先拿三张样张实测）；`POST /identify` 收照片 → 调 Gemini `gemini-3.5-flash-lite` → 返回身份字段（国家、面额、币种、年份、印章颜色、星标、版别、置信度），**不返回价格**；照片只放内存、不存盘、不记日志；密钥只放服务器环境变量 `GEMINI_API_KEY`，绝不进代码、不进仓库。
+- **后端**：`notescope-backend-2026-12-02/server.js`，零依赖 Node ≥ 18 单文件；部署先用 Vankit 中转站做测试（见后端目录下的 `notescope-vankit-test-2026-12-07.md`：先确认模型对应关系、拿三张样张实测；验证不通过再部署到海外服务器：Render 免费层或租用的海外付费服务器；技术同事自有服务器连不上 Google，不能直接部署；国内备选通义千问，见后端目录下的 `notescope-qwen-swap-2026-12-07.md`，先拿三张样张实测）；`POST /identify` 收照片 → 调 Gemini `gemini-3.5-flash-lite` → 返回身份字段（国家、面额、币种、年份、印章颜色、星标、版别、置信度），**不返回价格**；照片只放内存、不存盘、不记日志；密钥只放服务器环境变量 `GEMINI_API_KEY`，绝不进代码、不进仓库。
 - **一致性**：后端按照片 SHA-256 缓存结果，同一张照片永远返回同一结果。
 - **成本**：每次识别 AI 成本约 $0.002；年订阅用户即使每天扫 47 次才打平，全年都不会亏。
 - **网页预览版**：`notescope-app-v8.html` 是单文件演示版，留作备份；`BACKEND_URL` 为空时自动退回手动核对，填上部署后的后端地址即启用 AI 识别。

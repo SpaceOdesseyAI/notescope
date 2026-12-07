@@ -12,7 +12,7 @@
 - [ ] **用户**：在 App Store Connect → Users and Access，把朋友加为 App Manager（用他的 Apple ID 邮箱发邀请，等他接受；不要用 Admin；目前尚未添加）
 - [ ] **用户**：等 Small Business Program 的审批决定（2026-12-05 已提交；Apple 回执邮件已于 2026-12-05 11:14 到达，决定仍在审核中，结果发到 Xin 的 163 邮箱；批下后抽成 15%，否则 30%）
 - [ ] **技术同事**：确认已收到 Xin 于 2026-12-05 给的 Gemini Key（只放服务器环境变量，别进代码、别进仓库；Xin 若轮换 Key 要同步更新服务器）
-- [ ] **技术同事**：先用 OneKit 中转站做测试，验证 `GET /health` 返回 200（见 `notescope-backend-2026-12-02/notescope-onekit-test-2026-12-07.md`：先确认模型对应关系、拿三张样张实测、小额试用；验证通过就用 OneKit，暂不买海外服务器。若验证不通过，再部署到海外服务器：Render 免费层不用改代码，或租用的海外付费服务器，数十至约 100 元/年。注意：技术同事自有服务器连不上 Google，不能直接在上面部署；若后端必须留在国内，改用通义千问，见 `notescope-backend-2026-12-02/notescope-qwen-swap-2026-12-07.md`，先拿三张样张实测）
+- [ ] **技术同事**：先用 Vankit 中转站做测试，验证 `GET /health` 返回 200（见 `notescope-backend-2026-12-02/notescope-vankit-test-2026-12-07.md`：先确认模型对应关系、拿三张样张实测、小额试用；验证通过就用 Vankit，暂不买海外服务器。若验证不通过，再部署到海外服务器：Render 免费层不用改代码，或租用的海外付费服务器，数十至约 100 元/年。注意：技术同事自有服务器连不上 Google，不能直接在上面部署；若后端必须留在国内，改用通义千问，见 `notescope-backend-2026-12-02/notescope-qwen-swap-2026-12-07.md`，先拿三张样张实测）
 - [ ] **朋友**：确认沿用已锁定的 **A 版图标**（琥珀黄底、放大镜里大 $，2026-12-05 定），把 `notescope-icon/notescope-icon-a-appstore-1024.png` 放入工程
 
 ## 第二阶段：后端上线后填真实信息（依赖第一阶段的后端部署）
