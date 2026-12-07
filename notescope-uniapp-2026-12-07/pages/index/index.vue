@@ -1491,7 +1491,7 @@ export default {
   --accent:#f59e0b;
   --on-accent:#1c1408;
   --accent-soft:#ffede3;
-  --link:#007aff;
+  --link:#8d4b00;
   --green:#006b2c;
   --green-bg:#e7f5e3;
   --green-ink:#003914;

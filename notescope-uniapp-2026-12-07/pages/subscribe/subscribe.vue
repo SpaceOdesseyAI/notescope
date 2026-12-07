@@ -163,7 +163,7 @@ export default {
   --line:rgba(60,60,67,.12);
   --primary:#8d4b00; --primary-press:#6e3a00;
   --accent:#f59e0b; --on-accent:#1c1408; --accent-soft:#ffede3;
-  --link:#007aff; --green:#006b2c; --green-bg:#e7f5e3;
+  --link:#8d4b00; --green:#006b2c; --green-bg:#e7f5e3;
   --amber:#8d4b00; --amber-bg:#ffede3;
   --r-md:14px; --r-lg:16px; --r-xl:22px; --r-pill:999px;
   --shadow:0 2px 10px rgba(28,28,30,.04);

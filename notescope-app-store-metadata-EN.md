@@ -70,7 +70,7 @@ Take real screenshots from the app on a real iPhone. Do not submit the design re
 3. **Know before you buy.** — `See what a dealer would pay — not just an average price.` Price area with the dealer buy range highlighted (example $78–$98).
 4. **Same note. Same price.** — `Repeat scans never change the range — prices come from our verified library, not a new guess each time.` Same note scanned twice, identical range shown stacked vertically (SCAN 1 above SCAN 2) for readability at phone width.
 5. **Your collection, organized.** — `Serial numbers, dates, total reference value.` Collection list with thumbnails, serial numbers, dates and the total at the top.
-6. **Six regions. One app.** — `US, UK, Canada, Australia, NZ & Eurozone — 155 verified entries.` Representative notes from the six regions in one row.
+6. **Six regions. One app.** — `US, UK, Canada, Australia, NZ & Eurozone — 155 verified entries.` A list of the six regions, each row with its flag and a representative note, amber banner reading "155 verified entries".
 
 Shots 3, 4 and 6 are the "worth the premium" story: they answer the competitor's top complaints (same note, different price; average price only, no dealer range) plus wider coverage. No competitor names in screenshots, no "AI authentication" wording, no fake data that does not match the real UI.
 

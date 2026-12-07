@@ -104,7 +104,7 @@ export default {
   --bg:#f5f5f7; --surface:#ffffff; --surface-2:#f9f9fb;
   --ink:#1c1c1e; --ink-2:#3c3c43; --muted:#636366; --faint:#8e8e93;
   --line:rgba(60,60,67,.12);
-  --primary:#8d4b00; --accent:#f59e0b; --on-accent:#1c1408; --link:#007aff;
+  --primary:#8d4b00; --accent:#f59e0b; --on-accent:#1c1408; --link:#8d4b00;
   --r-md:14px; --r-lg:16px; --r-xl:22px;
   --shadow:0 2px 10px rgba(28,28,30,.04);
   --font-display:"Mulish",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;

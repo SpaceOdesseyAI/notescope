@@ -82,7 +82,7 @@ export default {
   --bg:#f5f5f7; --surface:#ffffff; --surface-2:#f9f9fb;
   --ink:#1c1c1e; --ink-2:#3c3c43; --muted:#636366; --faint:#8e8e93;
   --line:rgba(60,60,67,.12); --line-strong:rgba(60,60,67,.29);
-  --primary:#8d4b00; --accent:#f59e0b; --on-accent:#1c1408; --link:#007aff; --green:#006b2c; --green-bg:#e7f5e3;
+  --primary:#8d4b00; --accent:#f59e0b; --on-accent:#1c1408; --link:#8d4b00; --green:#006b2c; --green-bg:#e7f5e3;
   --amber:#8d4b00; --amber-bg:#ffede3; --danger:#d70015;
   --r-md:14px; --r-lg:16px; --r-xl:22px; --r-pill:999px;
   --shadow:0 2px 10px rgba(28,28,30,.04);
