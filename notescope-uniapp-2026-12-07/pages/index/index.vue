@@ -683,6 +683,7 @@ export default {
                       self
                         .tempFileToDataUrl(res.tempFilePath)
                         .then(function (dataUrl) {
+                          if (!dataUrl) console.log("[photo] dataUrl empty for " + res.tempFilePath);
                           resolve(
                             dataUrl
                               ? { path: res.tempFilePath, dataUrl: dataUrl }
@@ -691,6 +692,7 @@ export default {
                         });
                     },
                     fail() {
+                      console.log("[photo] canvasToTempFilePath failed");
                       resolve({ path: tempPath, dataUrl: "" });
                     },
                   },
@@ -700,6 +702,7 @@ export default {
             });
           },
           fail() {
+            console.log("[photo] getImageInfo failed for " + tempPath);
             resolve({ path: tempPath, dataUrl: "" });
           },
         });
@@ -782,6 +785,7 @@ export default {
       this.fallbackNote = "";
       this.hideOutputs();
       if (!this.frontDataUrl && !this.sampleEntry) {
+        console.log("[identify] skipped: frontDataUrl empty");
         this.showManualFallback(null);
         return;
       }
