@@ -294,7 +294,7 @@
         <text class="chev">›</text>
       </view>
       <view v-if="showPlans">
-        <view class="lede">Two plans, same access. Free: 6 total · Trial: 10/day · Subscribed: unlimited.</view>
+        <view class="lede">Two plans, same access. Free: 20 total · Trial: 10/day · Subscribed: unlimited.</view>
         <view class="plan-now">{{ planNowText }}</view>
         <view class="trial-cta">
           <button class="btn btn-primary" @click="openSubscribe('plans')">View Plans &amp; Pricing</button>

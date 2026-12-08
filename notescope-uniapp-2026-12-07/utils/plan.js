@@ -2,7 +2,7 @@
  * Plans, free trials & identification limits — ported verbatim from the
  * v8 web preview (localStorage -> uni storage; same keys, same rules).
  *
- *   Free:  3 identifications in total.
+ *   Free:  20 identifications in total.
  *   Trial (either plan): up to 10 identifications per day.
  *   Paid:  unlimited.
  *   One identification = one NEW front photo; re-checking the same photo
@@ -17,7 +17,7 @@
 import { IAP_PRODUCT_IDS } from "./config.js";
 
 export const PLAN_KEY = "notescope-plan-v1";
-export const FREE_LIMIT = 6;
+export const FREE_LIMIT = 20;
 export const TRIAL_DAILY_LIMIT = 10;
 
 export const PLANS = {
