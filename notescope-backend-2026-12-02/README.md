@@ -131,7 +131,7 @@ and the free/trial limits.
 
 | Plan | Limit |
 |---|---|
-| `free` (also the default when no plan is sent) | 3 identifications **total** per client id |
+| `free` (also the default when no plan is sent) | 6 identifications **total** per client id |
 | `trial` | 10 identifications **per day** per client id |
 | `paid` | unlimited |
 

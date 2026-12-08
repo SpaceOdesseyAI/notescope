@@ -15,7 +15,7 @@
       <view class="benefit"><text class="b-ico">▤</text><text class="b-txt">Save unlimited notes to your collection</text></view>
     </view>
 
-    <view class="lede">Two plans, same access. Free: 3 total · Trial: 10/day · Subscribed: unlimited.</view>
+    <view class="lede">Two plans, same access. Free: 6 total · Trial: 10/day · Subscribed: unlimited.</view>
     <view class="plan-now">{{ planNowText }}</view>
 
     <view class="plan-cards">
@@ -43,7 +43,7 @@
     <view class="plan-msg show" v-if="planMsg">{{ planMsg }}</view>
 
     <view class="rules">
-      <view class="rule"><text class="k">Free</text><text class="v">3 total. Re-scans don’t count.</text></view>
+      <view class="rule"><text class="k">Free</text><text class="v">6 total. Re-scans don’t count.</text></view>
       <view class="rule"><text class="k">Free trial</text><text class="v">Weekly 3 days free · Yearly 7 days free · 10/day.</text></view>
       <view class="rule"><text class="k">Subscribed</text><text class="v">Auto-converts to paid when the trial ends. Then unlimited.</text></view>
       <view class="rule"><text class="k">How to cancel</text><text class="v">Settings › Subscriptions › NoteScope › Cancel.</text></view>

@@ -17,7 +17,7 @@
 import { IAP_PRODUCT_IDS } from "./config.js";
 
 export const PLAN_KEY = "notescope-plan-v1";
-export const FREE_LIMIT = 3;
+export const FREE_LIMIT = 6;
 export const TRIAL_DAILY_LIMIT = 10;
 
 export const PLANS = {
@@ -113,7 +113,7 @@ export function planNoteText() {
   return (
     "Free plan: " +
     Math.max(0, FREE_LIMIT - plan.freeUsed) +
-    " of 3 left. Start a trial for 10 a day."
+    " of " + FREE_LIMIT + " left. Start a trial for 10 a day."
   );
 }
 
@@ -128,8 +128,8 @@ export function usageLineText() {
   }
   const leftF = Math.max(0, FREE_LIMIT - plan.freeUsed);
   return leftF > 0
-    ? "Free plan \u00b7 " + leftF + " of 3 left"
-    : "Free plan \u00b7 3 free used";
+    ? "Free plan \u00b7 " + leftF + " of " + FREE_LIMIT + " left"
+    : "Free plan \u00b7 " + FREE_LIMIT + " free used";
 }
 
 export function planNowText() {
@@ -148,7 +148,7 @@ export function planNowText() {
     );
   }
   const leftF = Math.max(0, FREE_LIMIT - plan.freeUsed);
-  return "Free \u2014 " + leftF + " of 3 left. Start a trial for 10 a day.";
+  return "Free \u2014 " + leftF + " of " + FREE_LIMIT + " left. Start a trial for 10 a day.";
 }
 
 export function canIdentifyNew() {
@@ -178,7 +178,7 @@ export function paywallMessage() {
   if (plan.status === "trial") {
     return "That\u2019s all 10 for today. The limit resets tomorrow.";
   }
-  return "All 3 free identifications used. Start a trial \u2014 10 a day.";
+  return "All " + FREE_LIMIT + " free identifications used. Start a trial \u2014 10 a day.";
 }
 
 /**

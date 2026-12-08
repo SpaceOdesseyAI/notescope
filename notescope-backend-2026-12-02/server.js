@@ -30,7 +30,7 @@
  *                       502 when the Gemini call fails.
  *
  * Scan limits (server-side, keyed by client_id the app sends):
- *   plan=free   -> 3 identifications TOTAL per client id, then 429
+ *   plan=free   -> 6 identifications TOTAL per client id, then 429
  *   plan=trial  -> 10 identifications per day per client id
  *   plan=paid   -> unlimited
  *   plan missing -> treated as free.
@@ -114,7 +114,7 @@ const CONFIG = {
   appleSharedSecret: readEnvSecret(process.env.APPLE_SHARED_SECRET),
 };
 
-const FREE_TOTAL_LIMIT = 3; // free users: 3 identifications total
+const FREE_TOTAL_LIMIT = 6; // free users: 6 identifications total
 const TRIAL_DAILY_LIMIT = 10; // trial users: 10 identifications per day
 const MODEL_URL_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -561,8 +561,8 @@ function createServer() {
         if (!check.allowed) {
           const msg =
             check.rule.kind === "total"
-              ? "Free identifications used up (3 total). Start a trial or subscribe to keep identifying."
-              : "Daily trial limit reached (10 per day). Try again tomorrow or subscribe for unlimited identifications.";
+              ? "Free identifications used up (" + FREE_TOTAL_LIMIT + " total). Start a trial or subscribe to keep identifying."
+              : "Daily trial limit reached (" + TRIAL_DAILY_LIMIT + " per day). Try again tomorrow or subscribe for unlimited identifications.";
           sendJson(res, 429, { ok: false, error: msg, plan, used: check.used });
           return;
         }
