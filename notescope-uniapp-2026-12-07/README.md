@@ -217,13 +217,12 @@ still appears only when the free count is exhausted, as before.
      from the rendered spec rows, so the shared text always matches
      the screen), plus the line "Prices are reference ranges, not a
      formal appraisal." Text only, no image, no competitor brand
-     names. Tries `uni.share` (WeChat, text) first; if sharing is
-     unavailable it copies the text to the clipboard and shows a
-     toast ("Copied — paste it anywhere to share your find").
-   - **TODO (friend, optional):** if you prefer the native iOS share
-     sheet instead of the WeChat attempt, replace the `uni.share`
-     call in `shareFind` with `plus.share.sendWithSystem` under
-     APP-PLUS — the clipboard fallback stays as-is.
+     names. Opens the native iOS share sheet (`plus.share.sendWithSystem`
+     under APP-PLUS), so the user picks Facebook, Instagram, X, Reddit
+     or Discord from the apps installed on their phone — no per-channel
+     SDK needed.
+     If sharing is unavailable it copies the text to the clipboard and
+     shows a toast ("Copied — paste it anywhere to share your find").
 
 **How to test each (on a real iPhone, fresh install):**
 - Trial timing: identify 2 different notes — the 2nd result shows
@@ -233,7 +232,8 @@ still appears only when the free count is exhausted, as before.
 - Review prompt: complete any successful identification — the card
   appears once; dismiss it, identify another note the same day — it
   does not re-appear. (Clear app data to reset the once-per-day flag.)
-- Share: tap "Share My Find" on a result — WeChat share opens if
-  configured, otherwise the text is copied and a toast confirms it;
-  paste it anywhere and check the name, reference range and dealer-buy
-  range match the screen.
+- Share: tap "Share My Find" on a result — the iOS share sheet opens,
+  pick Facebook, Instagram, X, Reddit or Discord; if sharing is
+  unavailable the text is copied and a toast confirms it; paste it
+  anywhere and check the name, reference range and dealer-buy range
+  match the screen.

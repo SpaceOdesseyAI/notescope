@@ -14,9 +14,9 @@
  *   Store subtitle:  "Snap, Identify & Collect" (24 chars)
  *   In-app subtitle: "Banknote Identifier"
  */
-export const BACKEND_URL = "https://ykp.yuchetech.com/notescope";
+export const BACKEND_URL = "";
 
-export const IDENTIFY_TIMEOUT_MS = 30000;
+export const IDENTIFY_TIMEOUT_MS = 12000;
 export const IDENTIFY_MIN_CONFIDENCE = 0.75;
 
 /** App Store Connect product ids — create these in App Store Connect first. */
@@ -28,9 +28,9 @@ export const IAP_PRODUCT_IDS = {
 /** Hosted policy URLs — the friend must host the v8 privacy policy and
  *  fill in the real URLs before submission (see README, step 4). */
 export const POLICY_URLS = {
-  privacy: "https://ykp.yuchetech.com/privacy.html",
-  terms: "https://ykp.yuchetech.com/terms.html",
-  support: "https://ykp.yuchetech.com/support.html",
+  privacy: "",
+  terms: "",
+  support: "",
 };
 
 /**

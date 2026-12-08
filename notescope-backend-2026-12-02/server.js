@@ -99,14 +99,8 @@ function readEnvSecret(value) {
 }
 
 const CONFIG = {
-  // VISION_PROVIDER = "gemini" (default) or "openai" (also covers OpenAI-
-  // compatible relays/aggregators via OPENAI_BASE_URL).
-  provider: (process.env.VISION_PROVIDER || "gemini").toLowerCase(),
   geminiKey: readEnvSecret(process.env.GEMINI_API_KEY),
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-  openaiKey: readEnvSecret(process.env.OPENAI_API_KEY),
-  openaiModel: process.env.OPENAI_MODEL || "gpt-4o",
-  openaiBaseUrl: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
   port: Number(process.env.PORT || 3000),
   maxFileBytes: Number(process.env.MAX_FILE_MB || 8) * 1024 * 1024,
   maxCache: Number(process.env.MAX_CACHE || 1000),
@@ -298,51 +292,6 @@ async function callGemini(images) {
 }
 
 // ---------------------------------------------------------------------------
-// OpenAI (GPT) call — same contract as callGemini. Enable with
-// VISION_PROVIDER=openai + OPENAI_API_KEY. Works with OpenAI-compatible
-// relays/aggregators via OPENAI_BASE_URL.
-// ---------------------------------------------------------------------------
-async function callOpenAI(images) {
-  if (!CONFIG.openaiKey) throw new Error("OPENAI_API_KEY is not set");
-  const content = [{ type: "text", text: VISION_PROMPT }];
-  for (const img of images) {
-    content.push({
-      type: "image_url",
-      image_url: { url: "data:" + img.mime + ";base64," + img.base64 },
-    });
-  }
-  const url = CONFIG.openaiBaseUrl.replace(/\/+$/, "") + "/chat/completions";
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + CONFIG.openaiKey, // sent only to the API endpoint, never logged
-    },
-    body: JSON.stringify({
-      model: CONFIG.openaiModel,
-      messages: [{ role: "user", content }],
-      response_format: { type: "json_object" },
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    const msg = data && data.error ? data.error.message : "OpenAI request failed";
-    throw new Error("OpenAI error (" + res.status + "): " + msg);
-  }
-  const text =
-    data.choices && data.choices[0] && data.choices[0].message
-      ? data.choices[0].message.content
-      : "";
-  return parseVisionJson(text);
-}
-
-async function identifyWithProvider(images) {
-  return CONFIG.provider === "openai"
-    ? callOpenAI(images)
-    : callGemini(images);
-}
-
-// ---------------------------------------------------------------------------
 // Minimal multipart/form-data parser (no dependencies).
 // ---------------------------------------------------------------------------
 function parseMultipart(buffer, boundary) {
@@ -529,9 +478,7 @@ function createServer() {
       sendJson(res, 200, {
         ok: true,
         service: "notescope-vision-backend",
-        provider: CONFIG.provider,
-        model:
-          CONFIG.provider === "openai" ? CONFIG.openaiModel : CONFIG.geminiModel,
+        model: CONFIG.geminiModel,
         catalogueEntries: 155,
         catalogueNote:
           "Prices are matched in the app from its own 155-entry catalogue (US 27, UK 23, Canada 25, Australia 20, New Zealand 22, Eurozone 38). This server never returns a price.",
@@ -580,7 +527,7 @@ function createServer() {
           return;
         }
 
-        const vision = await identifyWithProvider(parsed.images);
+        const vision = await callGemini(parsed.images);
         countScan(clientId);
         cachePut(photoHash, vision);
         sendJson(res, 200, Object.assign({ ok: true, cached: false }, vision, {
@@ -609,17 +556,11 @@ if (require.main === module) {
   const server = createServer();
   server.listen(CONFIG.port, () => {
     console.log("NoteScope vision backend listening on port " + CONFIG.port);
-    console.log(
-      "Provider: " + CONFIG.provider + " · Model: " +
-        (CONFIG.provider === "openai" ? CONFIG.openaiModel : CONFIG.geminiModel)
-    );
+    console.log("Model: " + CONFIG.geminiModel);
     console.log("Catalogue (matched in-app): 155 entries");
     console.log("Scan limits: free " + FREE_TOTAL_LIMIT + " total, trial " +
       TRIAL_DAILY_LIMIT + "/day, paid unlimited");
-    if (CONFIG.provider === "openai" && !CONFIG.openaiKey) {
-      console.log("WARNING: OPENAI_API_KEY is not set — /identify will return 503 until it is.");
-    }
-    if (CONFIG.provider !== "openai" && !CONFIG.geminiKey) {
+    if (!CONFIG.geminiKey) {
       console.log("WARNING: GEMINI_API_KEY is not set — /identify will return 503 until it is.");
     }
   });

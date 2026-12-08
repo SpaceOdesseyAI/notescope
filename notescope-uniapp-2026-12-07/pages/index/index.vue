@@ -209,7 +209,7 @@
             <view class="same-txt"><text class="same-b">Same note, same price — every time.</text></view>
           </view>
           <view class="spec">
-            <view v-for="(row, i) in result.specRows" :key="i" class="srow" :class="row.cls || ''" v-if="!(result.kind === 'us' && result.saveItem && result.saveItem.low != null && row.cls === 'price')">
+            <view v-for="(row, i) in visibleSpecRows" :key="i" class="srow" :class="row.cls || ''">
               <view class="srow-dt">{{ row.label }}</view>
               <view class="srow-dd">{{ row.value }}</view>
             </view>
@@ -442,6 +442,20 @@ export default {
     };
   },
   computed: {
+    // Spec rows for the result screen. For US results the "price" row is
+    // hidden here because the price hero already shows it; the filter used
+    // to live in a v-if on the same element as v-for, which Vue evaluates
+    // before the loop variable exists and crashed the result screen.
+    visibleSpecRows() {
+      if (!this.result) return [];
+      const r = this.result;
+      if (r.kind === "us" && r.saveItem && r.saveItem.low != null) {
+        return r.specRows.filter(function (row) {
+          return row.cls !== "price";
+        });
+      }
+      return r.specRows;
+    },
     countryLabels() {
       return COUNTRY_ORDER.map(function (code) {
         if (code === "ALL") return "All countries — US feature check";
@@ -1365,25 +1379,27 @@ export default {
       tap();
       const text = this.buildShareText();
       const self = this;
-      if (typeof uni.share === "function") {
-        try {
-          uni.share({
-            provider: "weixin",
-            type: 1,
-            title: "NoteScope",
-            summary: text,
-            success() {
+      // System share sheet (iOS): the user picks Facebook, Instagram,
+      // X or Reddit from the apps installed on their phone. No per-channel
+      // SDK is needed. Falls back to copying the text.
+      // #ifdef APP-PLUS
+      try {
+        if (typeof plus !== "undefined" && plus.share && plus.share.sendWithSystem) {
+          plus.share.sendWithSystem(
+            { content: text, title: "NoteScope" },
+            function () {
               self.shareNote = "Shared — thanks for spreading the word!";
             },
-            fail() {
+            function () {
               self.copyShareText(text);
-            },
-          });
+            }
+          );
           return;
-        } catch (e) {
-          // fall through to the clipboard fallback
         }
+      } catch (e) {
+        // fall through to the clipboard fallback
       }
+      // #endif
       this.copyShareText(text);
     },
     copyShareText(text) {
