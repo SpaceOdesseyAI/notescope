@@ -133,6 +133,7 @@ export function identifyPhoto(opts) {
       resolve(null);
       return;
     }
+    const startedAt = Date.now();
     uni.request({
       url: BACKEND_URL.replace(/\/+$/, "") + "/identify",
       method: "POST",
@@ -145,10 +146,20 @@ export function identifyPhoto(opts) {
       },
       timeout: IDENTIFY_TIMEOUT_MS,
       success: function (res) {
+        console.log(
+          "[identify] " + res.statusCode + " in " + (Date.now() - startedAt) + "ms · " +
+            (res.statusCode === 200
+              ? "confidence=" + (res.data && res.data.confidence)
+              : JSON.stringify(res.data).slice(0, 200))
+        );
         if (res.statusCode === 200 && res.data) resolve(normalizeAi(res.data));
         else resolve(null);
       },
-      fail: function () {
+      fail: function (err) {
+        console.log(
+          "[identify] fail in " + (Date.now() - startedAt) + "ms · " +
+            ((err && err.errMsg) || "unknown") + " · imageBytes=" + String(opts.frontDataUrl || "").length
+        );
         resolve(null);
       },
     });
