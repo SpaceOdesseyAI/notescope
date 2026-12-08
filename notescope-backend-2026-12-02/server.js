@@ -542,6 +542,7 @@ function createServer() {
       return;
     }
     if (req.method === "POST" && url.pathname === "/identify") {
+      const t0 = Date.now();
       try {
         const contentType = req.headers["content-type"] || "";
         const body = await readBody(req, CONFIG.maxFileBytes + 1024 * 1024);
@@ -581,6 +582,12 @@ function createServer() {
         }
 
         const vision = await identifyWithProvider(parsed.images);
+        // Provider latency, measured here so it is visible even when the app
+        // has already given up (nginx then logs 499 for the same request).
+        console.log(
+          "identify ok client=" + clientId + " ms=" + (Date.now() - t0) +
+            " conf=" + vision.confidence
+        );
         countScan(clientId);
         cachePut(photoHash, vision);
         sendJson(res, 200, Object.assign({ ok: true, cached: false }, vision, {
@@ -594,6 +601,10 @@ function createServer() {
         // Never leak the API key or image data in an error response.
         const msg = err && err.message ? err.message : "Identification failed";
         const status = err && err.status ? err.status : /not set/i.test(msg) ? 503 : 502;
+        console.log(
+          "identify fail ms=" + (Date.now() - t0) + " status=" + status +
+            " err=" + msg.slice(0, 140)
+        );
         sendJson(res, status, { ok: false, error: msg });
       }
       return;
