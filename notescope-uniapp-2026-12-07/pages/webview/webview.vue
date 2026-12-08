@@ -8,9 +8,10 @@ export default {
     return { url: "" };
   },
   onLoad(options) {
-    this.url = (options && options.url) || "";
+    // Callers encodeURIComponent the params; App/小程序 do not decode them back.
+    this.url = options && options.url ? decodeURIComponent(options.url) : "";
     if (options && options.title) {
-      uni.setNavigationBarTitle({ title: options.title });
+      uni.setNavigationBarTitle({ title: decodeURIComponent(options.title) });
     }
   },
 };
