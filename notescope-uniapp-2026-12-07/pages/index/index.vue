@@ -680,16 +680,15 @@ export default {
                 uni.canvasToTempFilePath(
                   { canvasId: "procCanvas", fileType: "jpg", quality: 0.85,
                     success(res) {
-                      uni.getFileSystemManager().readFile({
-                        filePath: res.tempFilePath,
-                        encoding: "base64",
-                        success(r) {
-                          resolve({ path: res.tempFilePath, dataUrl: "data:image/jpeg;base64," + r.data });
-                        },
-                        fail() {
-                          resolve({ path: tempPath, dataUrl: "" });
-                        },
-                      });
+                      self
+                        .tempFileToDataUrl(res.tempFilePath)
+                        .then(function (dataUrl) {
+                          resolve(
+                            dataUrl
+                              ? { path: res.tempFilePath, dataUrl: dataUrl }
+                              : { path: tempPath, dataUrl: "" }
+                          );
+                        });
                     },
                     fail() {
                       resolve({ path: tempPath, dataUrl: "" });
@@ -704,6 +703,55 @@ export default {
             resolve({ path: tempPath, dataUrl: "" });
           },
         });
+      });
+    },
+    // The App-vue runtime has no uni.getFileSystemManager, so the downscaled
+    // canvas file is read with plus.io. H5 already returns a data URL.
+    tempFileToDataUrl(filePath) {
+      return new Promise(function (resolve) {
+        if (!filePath) {
+          resolve("");
+          return;
+        }
+        if (filePath.indexOf("data:") === 0) {
+          resolve(filePath);
+          return;
+        }
+        // #ifdef APP-PLUS
+        try {
+          plus.io.resolveLocalFileSystemURL(
+            filePath,
+            function (entry) {
+              entry.file(
+                function (file) {
+                  const reader = new plus.io.FileReader();
+                  reader.onloadend = function (ev) {
+                    // Force the JPEG prefix: plus can leave the mime empty for
+                    // temp files, and the backend rejects a data URL without one.
+                    const b64 = String((ev.target && ev.target.result) || "").replace(/^data:[^,]*,/, "");
+                    resolve(b64 ? "data:image/jpeg;base64," + b64 : "");
+                  };
+                  reader.onerror = function () {
+                    resolve("");
+                  };
+                  reader.readAsDataURL(file);
+                },
+                function () {
+                  resolve("");
+                }
+              );
+            },
+            function () {
+              resolve("");
+            }
+          );
+          return;
+        } catch (e) {
+          resolve("");
+          return;
+        }
+        // #endif
+        resolve("");
       });
     },
     setPhoto(target, path, dataUrl, capText) {
