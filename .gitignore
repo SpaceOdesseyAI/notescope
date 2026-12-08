@@ -3,6 +3,15 @@
 **/.env
 *.pem
 *.key
+*.p12
+*.pfx
+*.mobileprovision
+*.certSigningRequest
+*.cer
+
+# iOS signing artefacts / folders
+ios-cert/
+certificates/
 
 # Dependencies and build output
 node_modules/
