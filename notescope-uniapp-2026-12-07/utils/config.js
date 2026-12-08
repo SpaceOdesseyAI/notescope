@@ -16,7 +16,9 @@
  */
 export const BACKEND_URL = "https://ykp.yuchetech.com/notescope";
 
-export const IDENTIFY_TIMEOUT_MS = 30000;
+// Must stay under the server's nginx proxy_read_timeout (60s), otherwise nginx
+// answers 504 first and the extra client patience is wasted.
+export const IDENTIFY_TIMEOUT_MS = 55000;
 export const IDENTIFY_MIN_CONFIDENCE = 0.75;
 
 /** App Store Connect product ids — create these in App Store Connect first. */
