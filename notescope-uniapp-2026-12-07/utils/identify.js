@@ -79,7 +79,10 @@ export function normalizeAi(data) {
     data.series_year != null ? data.series_year : data.yr != null ? data.yr : data.year || ""
   );
   const yrMatch = yrRaw.match(/(?:19|20)\d{2}/);
+  // A year outside CATALOG_YEARS is still a read, not a failure: it only means
+  // the catalogue has no priced entry for it (see renderNotListedResult).
   if (yrMatch && CATALOG_YEARS.indexOf(yrMatch[0]) >= 0) out.yr = yrMatch[0];
+  else if (yrMatch) out.yrOther = yrMatch[0];
   const star = data.star_note != null ? data.star_note : data.star;
   if (star === true || star === "yes") out.star = "yes";
   else if (star === false || star === "no") out.star = "no";
@@ -99,7 +102,13 @@ export function normalizeAi(data) {
     const dl = String(data.denomination_label || data.denom_label || "");
     if (dl) out.denomLabel = dl;
   }
-  out.confident = !!(out.denom && out.seal && out.yr && conf !== null && conf >= IDENTIFY_MIN_CONFIDENCE);
+  out.confident = !!(
+    out.denom &&
+    out.seal &&
+    (out.yr || out.yrOther) &&
+    conf !== null &&
+    conf >= IDENTIFY_MIN_CONFIDENCE
+  );
   out.confidentIntl = !!(
     out.country &&
     out.country !== "US" &&

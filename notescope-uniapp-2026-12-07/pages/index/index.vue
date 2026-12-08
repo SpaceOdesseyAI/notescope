@@ -816,6 +816,7 @@ export default {
       if (ai.denom) this.setSeg("denom", ai.denom);
       if (ai.seal) this.setSeg("seal", ai.seal);
       if (ai.yr) this.features.yr = ai.yr;
+      else if (ai.yrOther) this.features.yr = "other";
       if (ai.star) this.setSeg("star", ai.star);
       if (ai.grade) this.setSeg("grade", ai.grade);
     },
@@ -835,11 +836,67 @@ export default {
       } else if (matches.length > 1) {
         this.renderCandidates(matches.slice(0, 3));
       } else {
-        this.showManualFallback({
-          reason:
-            "No catalog entry matches. Double-check the series year and seal color.",
-        });
+        this.renderNotListedResult(ai);
       }
+    },
+    // The 155-entry catalogue prices classic and rare U.S. issues, so a
+    // confidently-read current-series note (e.g. Series 2013 $20) has no row to
+    // match. That used to dead-end in "Auto-identification isn't available";
+    // show the identification with an explicit no-catalogue-price verdict instead.
+    renderNotListedResult(ai) {
+      const f = this.features;
+      const yr = ai.yr || ai.yrOther || f.yr;
+      const denom = f.denom || ai.denom;
+      const title = "Series " + yr + " $" + denom + " Federal Reserve Note";
+      this.result = {
+        kind: "unlisted",
+        badgeCls: "badge badge-warn",
+        badgeTxt: "Identified by AI · Not in the price catalogue",
+        title: title,
+        sub: "Identification only — no catalogued price for this series",
+        specRows: [
+          { label: "Issuer", value: "Federal Reserve" },
+          { label: "Denomination", value: "$" + denom },
+          { label: "Series", value: "Series " + yr },
+          { label: "Seal color", value: SEAL_LABEL[f.seal] || "Treasury seal" },
+          {
+            label: "Star note",
+            value: f.star === "yes" ? "Yes · Star replacement note" : "No",
+          },
+          { label: "Condition", value: GRADE_LABEL[f.grade] },
+          {
+            label: "Reference value",
+            value: "Face value unless a star or fancy serial",
+            cls: "price",
+          },
+        ],
+        note:
+          "Prices come from our catalogue of classic and rare U.S. issues. Series " +
+          yr +
+          " is not listed, so there is no catalogue price for this note.",
+        verdictCls: "verdict caution",
+        verdictTitle: "Honestly: this is a modern series.",
+        verdictText:
+          " Circulated current-series notes normally change hands at face value. A star note, a fancy serial or an error can be worth more — the checklist below stays open, and you can save this to your Collection.",
+        showSave: true,
+        planNote: planNoteText(),
+        saveItem: {
+          key: (this.hash || "nophoto") + "|unlisted|" + denom + "|" + yr,
+          name: title + " (unlisted)",
+          low: null,
+          mid: null,
+          high: null,
+          gradeLabel: GRADE_LABEL[f.grade],
+          unconfirmed: true,
+          detail:
+            "Identified · Series " + yr + " · no catalogue price for this series",
+          serial: "",
+          date: new Date().toISOString(),
+        },
+      };
+      this.saved = false;
+      this.showVerify = true;
+      this.scrollToId("scan");
     },
     showManualFallback(ai) {
       if (ai) this.prefillFeatures(ai);
