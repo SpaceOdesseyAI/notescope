@@ -86,7 +86,7 @@ NoteScope 的一句话定位：**拍照就知道这张旧纸币值不值、值�
 | 年订阅 | $39.99/年 | 7 天免费 | 试用期间每天 10 次；付费后不限 |
 
 - 试用结束前至少 24 小时取消，否则自动扣费。
-- 订阅产品 ID：`notescope_weekly_699`（周）、`notescope_yearly_3999`（年），需在 App Store Connect 创建（见待填清单）。
+- 订阅产品 ID：`NoteScope.week.pro`（周）、`NoteScope.year.pro`（年），需在 App Store Connect 创建（见待填清单）。
 
 ## 7. 覆盖范围与价格库
 

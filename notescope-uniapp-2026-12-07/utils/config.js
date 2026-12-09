@@ -23,8 +23,8 @@ export const IDENTIFY_MIN_CONFIDENCE = 0.75;
 
 /** App Store Connect product ids — create these in App Store Connect first. */
 export const IAP_PRODUCT_IDS = {
-  weekly: "notescope_weekly_699",
-  yearly: "notescope_yearly_3999",
+  weekly: "NoteScope.week.pro",
+  yearly: "NoteScope.year.pro",
 };
 
 /** Hosted policy URLs — the friend must host the v8 privacy policy and

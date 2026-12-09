@@ -26,7 +26,7 @@
 
 ## 第三阶段：App Store Connect 订阅（可与第二阶段并行）
 
-- [ ] **用户/朋友**：在 App Store Connect 创建两档订阅：`notescope_weekly_699`（$6.99/周，3 天试用）、`notescope_yearly_3999`（$39.99/年，7 天试用）
+- [ ] **用户/朋友**：在 App Store Connect 创建两档订阅：`NoteScope.week.pro`（$6.99/周，3 天试用）、`NoteScope.year.pro`（$39.99/年，7 天试用）
 - [ ] **朋友**：用沙盒账号测试购买两档订阅、试用转付费、恢复购买，确认次数限制生效（免费 3 次、试用每天 10 次、付费不限）
 
 ## 第四阶段：打包与 TestFlight（依赖第二阶段 + 朋友已接受 App Manager 邀请）
