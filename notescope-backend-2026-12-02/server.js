@@ -114,7 +114,7 @@ const CONFIG = {
   appleSharedSecret: readEnvSecret(process.env.APPLE_SHARED_SECRET),
 };
 
-const FREE_TOTAL_LIMIT = 20; // free users: 20 identifications total
+const FREE_TOTAL_LIMIT = 5; // free users: 5 identifications total
 const TRIAL_DAILY_LIMIT = 10; // trial users: 10 identifications per day
 const MODEL_URL_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -198,6 +198,15 @@ function checkLimit(clientId, plan) {
     return { allowed: rec.total < rule.limit, rule, used: rec.total };
   }
   return { allowed: rec.dayCount < rule.limit, rule, used: rec.dayCount };
+}
+/**
+ * Quota figures for the app. `total` is the server's own limit, so the
+ * "X of N left" line can follow this number instead of the constant compiled
+ * into the app — changing FREE_TOTAL_LIMIT then needs no app release.
+ */
+function usagePayload(plan, rule, usedAfter) {
+  if (rule.kind === "unlimited") return { plan, remaining: null, total: null };
+  return { plan, remaining: Math.max(0, rule.limit - usedAfter), total: rule.limit };
 }
 function countScan(clientId) {
   const rec = usageRecord(clientId);
@@ -543,6 +552,10 @@ function createServer() {
     }
     if (req.method === "POST" && url.pathname === "/identify") {
       const t0 = Date.now();
+      let clientGone = false;
+      res.on("close", function () {
+        if (!res.writableEnded) clientGone = true;
+      });
       try {
         const contentType = req.headers["content-type"] || "";
         const body = await readBody(req, CONFIG.maxFileBytes + 1024 * 1024);
@@ -564,7 +577,16 @@ function createServer() {
             check.rule.kind === "total"
               ? "Free identifications used up (" + FREE_TOTAL_LIMIT + " total). Start a trial or subscribe to keep identifying."
               : "Daily trial limit reached (" + TRIAL_DAILY_LIMIT + " per day). Try again tomorrow or subscribe for unlimited identifications.";
-          sendJson(res, 429, { ok: false, error: msg, plan, used: check.used });
+          sendJson(res, 429, {
+            ok: false,
+            error: msg,
+            plan,
+            used: check.used,
+            // Carried on every reply so the app can show the server's limit
+            // instead of its own compiled-in constant — changing the number
+            // here then needs no app release.
+            usage: usagePayload(plan, check.rule, check.used),
+          });
           return;
         }
 
@@ -576,7 +598,7 @@ function createServer() {
         const cached = cacheGet(photoHash);
         if (cached) {
           sendJson(res, 200, Object.assign({ ok: true, cached: true }, cached, {
-            usage: { plan, cached: true },
+            usage: usagePayload(plan, check.rule, check.used),
           }));
           return;
         }
@@ -588,14 +610,25 @@ function createServer() {
           "identify ok client=" + clientId + " ms=" + (Date.now() - t0) +
             " conf=" + vision.confidence
         );
-        countScan(clientId);
         cachePut(photoHash, vision);
+        // A slow relay can outlive both the app timeout and nginx's
+        // proxy_read_timeout; the answer then reaches nobody. Counting it would
+        // charge the user for a scan they never saw, so the result is cached and
+        // the retry hits the cache for free instead.
+        if (clientGone || res.destroyed) {
+          console.log(
+            "identify discarded client=" + clientId +
+              " ms=" + (Date.now() - t0) + " — caller had already left, scan not counted"
+          );
+          return;
+        }
+        const counted = countScan(clientId);
         sendJson(res, 200, Object.assign({ ok: true, cached: false }, vision, {
-          usage: { plan, remaining: check.rule.kind === "total"
-            ? Math.max(0, FREE_TOTAL_LIMIT - (check.used + 1))
-            : check.rule.kind === "daily"
-              ? Math.max(0, TRIAL_DAILY_LIMIT - (check.used + 1))
-              : null },
+          usage: usagePayload(
+            plan,
+            check.rule,
+            check.rule.kind === "daily" ? counted.dayCount : counted.total
+          ),
         }));
       } catch (err) {
         // Never leak the API key or image data in an error response.
@@ -641,6 +674,7 @@ module.exports = {
   checkLimit,
   countScan,
   limitFor,
+  usagePayload,
   parseVisionJson,
   parseIdentifyRequest,
   cacheGet,

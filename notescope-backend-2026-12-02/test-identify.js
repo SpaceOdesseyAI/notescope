@@ -22,11 +22,15 @@ const http = require("http");
 const {
   checkLimit,
   countScan,
+  limitFor,
+  usagePayload,
   parseVisionJson,
   cacheGet,
   cachePut,
   createServer,
   CONFIG,
+  FREE_TOTAL_LIMIT,
+  TRIAL_DAILY_LIMIT,
 } = require("./server.js");
 
 let passed = 0;
@@ -37,13 +41,27 @@ function ok(name, fn) {
 }
 
 // --- scan limits -----------------------------------------------------------
-ok("free plan: 3 total, then blocked", () => {
+// The free total is an operator-tunable constant (set-free.sh rewrites it),
+// so the assertions follow it instead of hard-coding a number.
+ok("free plan: FREE_TOTAL_LIMIT total, then blocked", () => {
   const id = "test-free-" + Date.now();
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < FREE_TOTAL_LIMIT; i++) {
     assert.strictEqual(checkLimit(id, "free").allowed, true);
     countScan(id);
   }
   assert.strictEqual(checkLimit(id, "free").allowed, false);
+});
+
+ok("usage block carries the server limit so the app needs no release", () => {
+  const free = usagePayload("free", limitFor("free"), FREE_TOTAL_LIMIT);
+  assert.strictEqual(free.total, FREE_TOTAL_LIMIT);
+  assert.strictEqual(free.remaining, 0);
+  const mid = usagePayload("free", limitFor("free"), 1);
+  assert.strictEqual(mid.remaining, FREE_TOTAL_LIMIT - 1);
+  assert.strictEqual(usagePayload("trial", limitFor("trial"), 3).total, TRIAL_DAILY_LIMIT);
+  const paid = usagePayload("paid", limitFor("paid"), null);
+  assert.strictEqual(paid.total, null);
+  assert.strictEqual(paid.remaining, null);
 });
 
 ok("trial plan: 10 per day, then blocked", () => {
@@ -66,9 +84,7 @@ ok("paid plan: unlimited", () => {
 ok("missing/unknown plan is treated as free", () => {
   const id = "test-unknown-" + Date.now();
   assert.strictEqual(checkLimit(id, undefined).allowed, true);
-  countScan(id);
-  countScan(id);
-  countScan(id);
+  for (let i = 0; i < FREE_TOTAL_LIMIT; i++) countScan(id);
   assert.strictEqual(checkLimit(id, undefined).allowed, false);
 });
 

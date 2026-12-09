@@ -17,7 +17,7 @@
 import { IAP_PRODUCT_IDS } from "./config.js";
 
 export const PLAN_KEY = "notescope-plan-v1";
-export const FREE_LIMIT = 20;
+export const FREE_LIMIT = 5;
 export const TRIAL_DAILY_LIMIT = 10;
 
 export const PLANS = {
@@ -41,6 +41,14 @@ export function freshPlan() {
     trialDay: "",
     trialUsed: 0,
     counted: [],
+    // Server-authoritative quota, filled from the `usage` object every reply
+    // carries. total 0 / remaining -1 = never heard from the backend yet.
+    serverTotal: 0,
+    serverRemaining: -1,
+    serverTrialTotal: 0,
+    serverTrialRemaining: -1,
+    serverPaywallMessage: "",
+    serverSeenAt: 0,
   };
 }
 
@@ -100,20 +108,73 @@ export function trialDaysLeft() {
   return Math.max(0, Math.ceil((end - Date.now()) / 86400000));
 }
 
+/* ---- quota figures -------------------------------------------------------
+ * The `usage` block the backend returns with every reply wins whenever we
+ * have it, so the operator can change the limit with one server-side command
+ * and the app follows without a new release. FREE_LIMIT / TRIAL_DAILY_LIMIT
+ * are only the offline fallback. Both counters are clamped by the local one so
+ * an offline scan can never over-promise.
+ * ------------------------------------------------------------------------ */
+
+/** Merge the quota figures the backend sent with the last reply. */
+export function applyServerUsage(usage) {
+  if (!usage || typeof usage !== "object") return;
+  const plan = getPlan();
+  if (usage.plan === "free") {
+    if (typeof usage.total === "number" && usage.total > 0) plan.serverTotal = usage.total;
+    if (typeof usage.remaining === "number") plan.serverRemaining = Math.max(0, usage.remaining);
+  } else if (usage.plan === "trial") {
+    if (typeof usage.total === "number" && usage.total > 0) plan.serverTrialTotal = usage.total;
+    if (typeof usage.remaining === "number") plan.serverTrialRemaining = Math.max(0, usage.remaining);
+  }
+  plan.serverSeenAt = Date.now();
+  savePlan(plan);
+}
+
+/** Remember why the backend blocked a scan, so the paywall can say so. */
+export function noteServerQuotaBlock(message, usage) {
+  applyServerUsage(usage);
+  const plan = getPlan();
+  plan.serverPaywallMessage = String(message || "");
+  savePlan(plan);
+}
+
+export function freeLimit() {
+  const plan = getPlan();
+  return plan.serverTotal > 0 ? plan.serverTotal : FREE_LIMIT;
+}
+
+export function freeRemaining() {
+  const plan = getPlan();
+  const local = Math.max(0, freeLimit() - plan.freeUsed);
+  return plan.serverRemaining >= 0 ? Math.min(local, plan.serverRemaining) : local;
+}
+
+function trialLimit() {
+  const plan = getPlan();
+  return plan.serverTrialTotal > 0 ? plan.serverTrialTotal : TRIAL_DAILY_LIMIT;
+}
+
+function trialRemaining() {
+  const plan = getPlan();
+  const local = Math.max(0, trialLimit() - plan.trialUsed);
+  return plan.serverTrialRemaining >= 0 ? Math.min(local, plan.serverTrialRemaining) : local;
+}
+
 export function planNoteText() {
   const plan = refreshPlan();
   if (plan.status === "paid") return "Subscribed \u2014 unlimited identifications.";
   if (plan.status === "trial") {
     return (
       "Free trial: " +
-      Math.max(0, TRIAL_DAILY_LIMIT - plan.trialUsed) +
-      " of 10 left today. Unlimited once subscribed."
+      trialRemaining() +
+      " of " + trialLimit() + " left today. Unlimited once subscribed."
     );
   }
   return (
     "Free plan: " +
-    Math.max(0, FREE_LIMIT - plan.freeUsed) +
-    " of " + FREE_LIMIT + " left. Start a trial for 10 a day."
+    freeRemaining() +
+    " of " + freeLimit() + " left. Start a trial for " + trialLimit() + " a day."
   );
 }
 
@@ -123,13 +184,12 @@ export function usageLineText() {
     return "Subscribed (" + PLANS[plan.tier].label + " \u00b7 " + PLANS[plan.tier].price + ") \u00b7 Unlimited";
   }
   if (plan.status === "trial" && plan.tier) {
-    const left = Math.max(0, TRIAL_DAILY_LIMIT - plan.trialUsed);
-    return "Free trial \u00b7 " + left + " of 10 left today";
+    return "Free trial \u00b7 " + trialRemaining() + " of " + trialLimit() + " left today";
   }
-  const leftF = Math.max(0, FREE_LIMIT - plan.freeUsed);
+  const leftF = freeRemaining();
   return leftF > 0
-    ? "Free plan \u00b7 " + leftF + " of " + FREE_LIMIT + " left"
-    : "Free plan \u00b7 " + FREE_LIMIT + " free used";
+    ? "Free plan \u00b7 " + leftF + " of " + freeLimit() + " left"
+    : "Free plan \u00b7 " + freeLimit() + " free used";
 }
 
 export function planNowText() {
@@ -140,22 +200,40 @@ export function planNowText() {
     );
   }
   if (plan.status === "trial" && plan.tier) {
-    const left = Math.max(0, TRIAL_DAILY_LIMIT - plan.trialUsed);
     const dl = trialDaysLeft();
     return (
       "Free trial \u2014 " + PLANS[plan.tier].label + ", " + dl + " day" + (dl === 1 ? "" : "s") +
-      " left, then " + PLANS[plan.tier].price + ". " + left + " of 10 left today."
+      " left, then " + PLANS[plan.tier].price + ". " + trialRemaining() + " of " + trialLimit() + " left today."
     );
   }
-  const leftF = Math.max(0, FREE_LIMIT - plan.freeUsed);
-  return "Free \u2014 " + leftF + " of " + FREE_LIMIT + " left. Start a trial for 10 a day.";
+  return (
+    "Free \u2014 " + freeRemaining() + " of " + freeLimit() + " left. Start a trial for " +
+    trialLimit() + " a day."
+  );
 }
 
 export function canIdentifyNew() {
   const plan = refreshPlan();
   if (plan.status === "paid") return true;
-  if (plan.status === "trial") return plan.trialUsed < TRIAL_DAILY_LIMIT;
-  return plan.freeUsed < FREE_LIMIT;
+  if (plan.status === "trial") return trialRemaining() > 0;
+  return freeRemaining() > 0;
+}
+
+/**
+ * Record a scan the backend already granted and answered. Deliberately does
+ * not re-run the gate: the server has counted it, and refusing here would make
+ * a repeat photo charge the local counter again.
+ */
+export function recordIdentification(hash) {
+  const plan = refreshPlan();
+  if (hash && plan.counted.indexOf(hash) >= 0) return;
+  if (plan.status === "trial") plan.trialUsed++;
+  else if (plan.status === "free") plan.freeUsed++;
+  if (hash) {
+    plan.counted.push(hash);
+    if (plan.counted.length > 300) plan.counted = plan.counted.slice(-300);
+  }
+  savePlan(plan);
 }
 
 /** Consume one identification for this photo hash (no-op if already counted). */
@@ -175,10 +253,18 @@ export function tryConsumeIdentification(hash) {
 
 export function paywallMessage() {
   const plan = refreshPlan();
-  if (plan.status === "trial") {
-    return "That\u2019s all 10 for today. The limit resets tomorrow.";
+  // A 429 from the backend carries its own wording; show it verbatim so the
+  // user sees the same reason the server actually blocked them.
+  if (plan.serverPaywallMessage) {
+    const msg = plan.serverPaywallMessage;
+    plan.serverPaywallMessage = "";
+    savePlan(plan);
+    return msg;
   }
-  return "All " + FREE_LIMIT + " free identifications used. Start a trial \u2014 10 a day.";
+  if (plan.status === "trial") {
+    return "That’s all " + trialLimit() + " for today. The limit resets tomorrow.";
+  }
+  return "All " + freeLimit() + " free identifications used. Start a trial \u2014 " + trialLimit() + " a day.";
 }
 
 /**

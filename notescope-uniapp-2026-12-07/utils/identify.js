@@ -161,8 +161,23 @@ export function identifyPhoto(opts) {
               ? "confidence=" + (res.data && res.data.confidence)
               : JSON.stringify(res.data).slice(0, 200))
         );
-        if (res.statusCode === 200 && res.data) resolve(normalizeAi(res.data));
-        else resolve(null);
+        if (res.statusCode === 200 && res.data) {
+          const ai = normalizeAi(res.data);
+          if (ai) ai.usage = res.data.usage || null;
+          resolve(ai);
+        } else if (res.statusCode === 429) {
+          // Quota, not a bad photo: the caller must show the paywall rather
+          // than the manual fallback.
+          const u = (res.data && res.data.usage) || {};
+          resolve({
+            quotaExceeded: true,
+            message: (res.data && res.data.error) || "Identification limit reached.",
+            usage: { plan: u.plan, remaining: u.remaining, total: u.total },
+          });
+        } else {
+          // 502/503/504 and anything else: no result, and no scan charged.
+          resolve(null);
+        }
       },
       fail: function (err) {
         console.log(

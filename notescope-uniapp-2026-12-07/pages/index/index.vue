@@ -370,11 +370,15 @@ import {
 import { tap, confirmTap } from "@/utils/haptics.js";
 import {
   getPlan,
-  FREE_LIMIT,
+  freeRemaining,
   planNoteText,
   usageLineText,
   planNowText,
   tryConsumeIdentification,
+  canIdentifyNew,
+  recordIdentification,
+  applyServerUsage,
+  noteServerQuotaBlock,
 } from "@/utils/plan.js";
 import {
   shouldShowReviewPrompt,
@@ -578,7 +582,7 @@ export default {
     try {
       if (uni.getStorageSync("notescope-pending-identify") && this.front) {
         uni.removeStorageSync("notescope-pending-identify");
-        if (tryConsumeIdentification(this.hash)) {
+        if (canIdentifyNew()) {
           this.updatePlanTexts();
           this.startIdentify();
         }
@@ -766,8 +770,10 @@ export default {
         this.frontCap = capText || "Front";
         this.hideOutputs();
         this.saved = false;
-        if (tryConsumeIdentification(this.hash)) {
-          this.updatePlanTexts();
+        // Only the gate is checked here. The scan is recorded once the
+        // backend actually answers, so a relay that stalls past the timeout
+        // costs the user nothing.
+        if (canIdentifyNew()) {
           this.startIdentify();
         } else {
           this.updatePlanTexts();
@@ -805,6 +811,17 @@ export default {
           setTimeout(function () {
             self.identifying = false;
             if (!self.front) return;
+            if (ai && ai.quotaExceeded) {
+              noteServerQuotaBlock(ai.message, ai.usage);
+              self.updatePlanTexts();
+              self.showPaywall();
+              return;
+            }
+            if (ai) {
+              applyServerUsage(ai.usage);
+              recordIdentification(self.hash);
+              self.updatePlanTexts();
+            }
             if (ai && (ai.confident || ai.confidentIntl)) self.applyAiResult(ai);
             else self.showManualFallback(ai);
           }, wait);
@@ -1449,16 +1466,17 @@ export default {
     },
 
     /* ===== Revenue: trial timing / review prompt / share ===== */
-    // Trial timing is driven by the free count at the moment the result
-    // renders (consumption happens before identification, so freeUsed
-    // already reflects this identification). Re-checking the same photo
+    // Trial timing is driven by the remaining count at the moment the result
+    // renders (an identification is recorded as soon as the backend answers,
+    // so the figure already includes this one). Re-checking the same photo
     // never consumes again, so a re-shown result never re-triggers.
     updateTrialNotice() {
       this.trialNotice = "";
       const plan = getPlan();
       if (plan.status !== "free") return;
-      if (plan.freeUsed === FREE_LIMIT - 1) this.trialNotice = "one-left";
-      else if (plan.freeUsed >= FREE_LIMIT) this.trialNotice = "last-free";
+      const left = freeRemaining();
+      if (left === 1) this.trialNotice = "one-left";
+      else if (left <= 0) this.trialNotice = "last-free";
     },
     // Review prompt: only after a successful identification (this method
     // is only called from the result watcher), at most once per day.
