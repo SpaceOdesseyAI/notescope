@@ -35,7 +35,10 @@
                     "NSCameraUsageDescription" : "Take a photo of a banknote so NoteScope can identify its variety and reference value.",
                     "NSPhotoLibraryUsageDescription" : "Choose a banknote photo from your library so NoteScope can identify its variety and reference value."
                 },
-                "urlschemewhitelist" : ""
+                "urlschemewhitelist" : "",
+                "infoPlist" : {
+                    "ITSAppUsesNonExemptEncryption" : false
+                }
             },
             "icons" : {
                 "ios" : {
