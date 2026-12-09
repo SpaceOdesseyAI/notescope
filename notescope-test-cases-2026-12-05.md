@@ -82,7 +82,7 @@
 | TC-SUB05 | 周订阅购买 | 沙盒账号买周订阅 | 扣费成功，识别次数变为每天 10 次 |
 | TC-SUB06 | 年订阅购买 | 沙盒账号买年订阅 | 扣费成功，识别次数不限 |
 | TC-SUB07 | 试用转付费 | 试用期内识别 | 每天 10 次；试用过期未取消自动转付费且不限次 |
-| TC-SUB08 | 产品 ID 一致 | 对照 App Store Connect | `notescope_weekly_699` 与 `notescope_yearly_3999` 与代码里的 ID 一致 |
+| TC-SUB08 | 产品 ID 一致 | 对照 App Store Connect | `NoteScope.week.pro` 与 `NoteScope.year.pro` 与代码里的 ID 一致 |
 
 ## 五、边界与异常（TC-EDGE）
 

@@ -98,8 +98,8 @@ terms and the catalog are unchanged.
    cannot reach Google) with Xin's Gemini key (given to the colleague on 2026-12-05) as `GEMINI_API_KEY`, then set
    `BACKEND_URL` in `utils/config.js` to the deployed URL. Re-test AI
    identification on a real phone with a real note.
-2. **Create the IAP products in App Store Connect:** `notescope_weekly_699`
-   ($6.99/week, 3-day trial) and `notescope_yearly_3999` ($39.99/year,
+2. **Create the IAP products in App Store Connect:** `NoteScope.week.pro`
+   ($6.99/week, 3-day trial) and `NoteScope.year.pro` ($39.99/year,
    7-day trial). Sandbox-test purchase, trial conversion, and Restore.
 3. **Host the privacy policy** (v8 draft in the store package) at a public
    URL and replace the `POLICY_URLS` placeholders in `utils/config.js`
