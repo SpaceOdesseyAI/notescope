@@ -22,6 +22,11 @@
             "Share" : {}
         },
         "distribute" : {
+            "sdkConfigs" : {
+                "payment" : {
+                    "appleiap" : {}
+                }
+            },
             "android" : {
                 "permissions" : [
                     "<uses-permission android:name=\"android.permission.CAMERA\" />",
