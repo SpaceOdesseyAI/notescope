@@ -64,9 +64,9 @@ ok("usage block carries the server limit so the app needs no release", () => {
   assert.strictEqual(paid.remaining, null);
 });
 
-ok("trial plan: 10 per day, then blocked", () => {
+ok("trial plan: TRIAL_DAILY_LIMIT per day, then blocked", () => {
   const id = "test-trial-" + Date.now();
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < TRIAL_DAILY_LIMIT; i++) {
     assert.strictEqual(checkLimit(id, "trial").allowed, true);
     countScan(id);
   }
