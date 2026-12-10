@@ -24,8 +24,9 @@ collection sheet removed from Scan) — see §2.
 | `pages/webview/webview.vue` | Opens Terms / Privacy / Support links in-app |
 | `utils/catalogue.js` | **155-entry price catalog, extracted verbatim from v8** (US 27, UK 23, Canada 25, Australia 20, NZ 22, Eurozone 38) + matching/pricing helpers |
 | `utils/config.js` | `BACKEND_URL` (empty placeholder), IAP product ids, policy URLs (placeholders) |
-| `utils/identify.js` | AI flow: POST photo to `BACKEND_URL/identify`, normalize Gemini fields, fall back to manual check |
-| `utils/plan.js` | Free 3 total / trial 3-per-day / paid unlimited; trial start via Apple IAP; restore |
+| `utils/identify.js` | AI flow: POST photo to `BACKEND_URL/identify`, normalize Gemini fields, fall back to manual check; sends the stored Apple receipt for trial/paid plans |
+| `utils/iap.js` | Apple IAP channel: `getProvider` → `requestProduct` (the native `requestOrder` that teaches StoreKit the product id) → `requestPayment` → `finishTransaction`, plus restore and receipt storage |
+| `utils/plan.js` | Free 3 total / trial 10-per-day / paid unlimited; trial start via Apple IAP; restore |
 | `utils/review.js` | Review prompt: once per day max, only after a successful identification; opens the App Store write-review page (needs `APP_STORE_ID` in `config.js`) |
 | `utils/collection.js` | On-device collection (uni storage + `uni.saveFile` for photos) |
 | `utils/format.js` | Locale-aware price/date formatting (`Intl`) — display only, amounts never change |
@@ -125,9 +126,13 @@ terms and the catalog are unchanged.
 - Tappable Terms of Use and Privacy Policy links on the paywall and in
   the index footer (open in-app webview; URLs are placeholders until §4.3).
 - Restore Purchases path on the paywall (`utils/plan.js`
-  `restorePurchases()` — re-requests the subscription through the
-  appleiap channel; StoreKit returns the existing purchase instead of
-  charging again). **Must be sandbox-tested** (see §4.2).
+  `restorePurchases()` → `utils/iap.js` `restoreCompletedTransactions`, which
+  asks Apple for the account's paid-but-unclosed transactions and never
+  re-charges). **Must be sandbox-tested** (see §4.2).
+- Both purchase and restore close their orders explicitly
+  (`manualFinishTransaction: true` + `finishTransaction`), so an order
+  interrupted by a crash or an offline receipt check is still recoverable
+  instead of lost.
 - No competitor brand names anywhere in the app's store-facing copy.
 - Prices are labeled as reference ranges, not a formal appraisal or
   authentication (result copy, footer disclaimer, privacy policy §5).
@@ -191,7 +196,7 @@ still appears only when the free count is exhausted, as before.
    - On the 3rd (last free) identification's result screen, a
      "Start 3-Day Free Trial" button sits directly beneath the
      dealer-buy range (the last row of the spec table), with the line
-     "3 identifications a day during the trial · unlimited once
+     "10 identifications a day during the trial · unlimited once
      subscribed · cancel anytime".
    - The result itself is never blocked or hidden. Re-checking the
      same photo never consumes again, so the notice state simply

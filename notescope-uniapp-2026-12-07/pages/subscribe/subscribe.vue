@@ -15,7 +15,7 @@
       <view class="benefit"><text class="b-ico">▤</text><text class="b-txt">Save unlimited notes to your collection</text></view>
     </view>
 
-    <view class="lede">Two plans, same access. Free: 3 total · Trial: 3/day · Subscribed: unlimited.</view>
+    <view class="lede">Two plans, same access. Free: 3 total · Trial: 10/day · Subscribed: unlimited.</view>
     <view class="plan-now">{{ planNowText }}</view>
 
     <view class="plan-cards">
@@ -23,14 +23,14 @@
         <view class="plan-badge">Best Value · Save 89%</view>
         <view class="plan-h">Yearly</view>
         <view class="p-price">$39.99 <text class="p-per">/ year</text></view>
-        <view class="p-note">7-day free trial, then $39.99/year. 3/day in trial; unlimited after.</view>
+        <view class="p-note">7-day free trial, then $39.99/year. 10/day in trial; unlimited after.</view>
         <view class="p-save">Weekly for a year: $363.48. Yearly: $39.99 — <text class="p-save-b">you save $323.49</text> (under $0.77/week).</view>
         <button class="btn btn-primary" :disabled="busy" @click="onTrial('yearly')">{{ busy ? busyText : "Start 7-Day Free Trial" }}</button>
       </view>
       <view class="plan-card">
         <view class="plan-h">Weekly</view>
         <view class="p-price">$6.99 <text class="p-per">/ week</text></view>
-        <view class="p-note">3-day free trial, then $6.99/week. 3/day in trial; unlimited after.</view>
+        <view class="p-note">3-day free trial, then $6.99/week. 10/day in trial; unlimited after.</view>
         <button class="btn btn-primary" :disabled="busy" @click="onTrial('weekly')">{{ busy ? busyText : "Start 3-Day Free Trial" }}</button>
       </view>
     </view>
@@ -44,7 +44,7 @@
 
     <view class="rules">
       <view class="rule"><text class="k">Free</text><text class="v">3 total. Re-scans don’t count.</text></view>
-      <view class="rule"><text class="k">Free trial</text><text class="v">Weekly 3 days free · Yearly 7 days free · 3/day.</text></view>
+      <view class="rule"><text class="k">Free trial</text><text class="v">Weekly 3 days free · Yearly 7 days free · 10/day.</text></view>
       <view class="rule"><text class="k">Subscribed</text><text class="v">Auto-converts to paid when the trial ends. Then unlimited.</text></view>
       <view class="rule"><text class="k">How to cancel</text><text class="v">Settings › Subscriptions › NoteScope › Cancel.</text></view>
       <view class="rule"><text class="k">Refunds</text><text class="v">Refunds by Apple · reportaproblem.apple.com</text></view>
@@ -75,14 +75,20 @@ export default {
       planMsg: "",
       restoreMsg: "",
       planNowText: "",
+      // Apple's product list is fetched before the sheet can appear, so a tap is
+      // not instant — without this the button stays live and a second tap fires a
+      // second order.
+      pending: false,
     };
   },
   computed: {
     busy() {
+      if (this.pending) return true;
       const plan = getPlan();
       return plan.status !== "free";
     },
     busyText() {
+      if (this.pending) return "Contacting App Store…";
       const plan = getPlan();
       return plan.status === "trial" ? "Free Trial Running" : "You’re Subscribed";
     },
@@ -102,9 +108,13 @@ export default {
       this.planNowText = planNowText();
     },
     onTrial(tier) {
+      if (this.pending) return;
       confirmTap();
       const self = this;
+      self.pending = true;
+      self.planMsg = "";
       startTrial(tier).then(function (res) {
+        self.pending = false;
         if (!res.ok) {
           self.planMsg = "Couldn’t start the subscription" + (res.error ? " (" + res.error + ")" : "") + ". Try again.";
           return;
@@ -119,13 +129,17 @@ export default {
       });
     },
     restore() {
+      if (this.pending) return;
       tap();
       const self = this;
+      self.pending = true;
+      self.restoreMsg = "Checking with App Store…";
       restorePurchases().then(function (res) {
+        self.pending = false;
         if (res.ok) {
           self.restoreMsg = "Purchases restored — subscription active again.";
         } else if (res.error) {
-          self.restoreMsg = "Restore didn’t complete. Check you’re signed in with the same Apple ID.";
+          self.restoreMsg = "Restore didn’t complete" + " (" + res.error + "). Check you’re signed in with the same Apple ID.";
         } else {
           self.restoreMsg = "No previous subscription found.";
         }

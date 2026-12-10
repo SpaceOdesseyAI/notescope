@@ -3,23 +3,30 @@
  * v8 web preview (localStorage -> uni storage; same keys, same rules).
  *
  *   Free:  3 identifications in total.
- *   Trial (either plan): up to 3 identifications per day.
+ *   Trial (either plan): up to 10 identifications per day.
  *   Paid:  unlimited.
  *   One identification = one NEW front photo; re-checking the same photo
  *   (same content fingerprint) never counts again.
  *
- * Trial activation: on a real iOS build this goes through Apple IAP
- * (uni.requestPayment, provider "appleiap"). In the H5 preview / when
- * IAP is unavailable, the trial is activated locally and the UI says so.
- * See README step 5 — the IAP products must exist in App Store Connect
- * before this can charge anything.
+ * Trial activation: on a real iOS build this goes through Apple IAP (see
+ * utils/iap.js), which fetches the product list from Apple before paying.
+ * In the H5 preview / when IAP is unavailable, the trial is activated locally
+ * and the UI says so. See README step 5 — the IAP products must exist in
+ * App Store Connect before this can charge anything.
  */
-import { IAP_PRODUCT_IDS } from "./config.js";
 import { getClientId } from "./identify.js";
+import {
+  finishTransaction,
+  IAP_STATE,
+  purchase,
+  restorePurchases as restoreIap,
+  saveReceipt,
+  tierForProductid,
+} from "./iap.js";
 
 export const PLAN_KEY = "notescope-plan-v1";
 export const FREE_LIMIT = 3;
-export const TRIAL_DAILY_LIMIT = 3;
+export const TRIAL_DAILY_LIMIT = 10;
 
 export const PLANS = {
   weekly: { label: "Weekly", price: "$6.99/week", trialDays: 3, btn: "Start 3-Day Free Trial" },
@@ -270,17 +277,18 @@ export function paywallMessage() {
 
 /**
  * Start a free trial.
- * On a real iOS build (APP-PLUS) this opens Apple's subscription
- * confirmation sheet via uni.requestPayment; the trial starts only
- * after the user confirms there. On failure the trial is NOT activated
- * locally. In H5 preview (no IAP) the trial is activated locally and
- * the caller is told so via the result flag.
+ * On a real iOS build (APP-PLUS) the order is Apple's own: fetch the product
+ * list, pay, keep the receipt, close the order. The trial activates only after
+ * the user confirms on Apple's sheet; a cancel or an unavailable product leaves
+ * the plan untouched and reports the reason via `error`. In H5 preview (no IAP)
+ * the trial is activated locally and the caller is told so via the result flag.
  *
- * Returns a Promise resolving to { ok, preview }.
+ * Returns a Promise resolving to { ok, preview, error }.
  */
 export function startTrial(tier) {
   return new Promise(function (resolve) {
-    const activateLocally = function (preview) {
+    const activateLocally = function (preview, transaction) {
+      if (transaction) saveReceipt(transaction);
       const plan = getPlan();
       const keep = { freeUsed: plan.freeUsed, counted: plan.counted };
       const fresh = freshPlan();
@@ -297,29 +305,20 @@ export function startTrial(tier) {
     };
 
     // #ifdef APP-PLUS
-    try {
-      if (typeof uni.requestPayment === "function") {
-        uni.requestPayment({
-          provider: "appleiap",
-          orderInfo: {
-            productid: IAP_PRODUCT_IDS[tier],
-            username: getClientId(),
-            quantity: 1,
-            manualFinishTransaction: false,
-          },
-          success: function () {
-            activateLocally(false);
-          },
-          fail: function (err) {
-            resolve({ ok: false, preview: false, error: err && (err.errMsg || err.message || "Payment failed") });
-          },
+    if (typeof uni.requestPayment === "function") {
+      purchase(tier, getClientId())
+        .then(function (order) {
+          activateLocally(false, order.transaction);
+          return finishTransaction(order);
+        })
+        .catch(function (err) {
+          resolve({ ok: false, preview: false, error: String(err && err.errMsg ? err.errMsg : err) });
         });
-        return;
-      }
-    } catch (e) {
-      resolve({ ok: false, preview: false, error: String(e && e.message ? e.message : e) });
       return;
     }
+    // A package without the channel must not hand out a trial it can never bill.
+    resolve({ ok: false, preview: false, error: "This build has no Apple IAP channel." });
+    return;
     // #endif
 
     // H5 preview / no IAP available: local activation only.
@@ -330,17 +329,15 @@ export function startTrial(tier) {
 /**
  * Restore purchases (Apple IAP).
  *
- * uni-app has no separate StoreKit "restore" call: the documented
- * pattern is to re-request the subscription product through the
- * appleiap channel — StoreKit returns the existing purchase for an
- * already-subscribed Apple ID instead of charging again. If the user
- * never subscribed, the normal purchase sheet appears and cancelling
- * it is harmless (resolves as not-restored, no charge).
+ * Asks StoreKit for this account's paid-but-unclosed transactions
+ * (iapChannel.restoreCompletedTransactions) and maps the product id back to a
+ * tier. The previous version called requestPayment on the yearly product as
+ * "restore", which is a real purchase attempt — an App Store 3.1.1 risk and a
+ * way to lose an order.
  *
- * MUST be tested in the Apple sandbox before submission: tap Restore
- * with an existing subscription and confirm it restores without a new
- * charge, and with no prior purchase confirm cancelling the sheet
- * leaves the plan unchanged. See README step 5.
+ * MUST be tested in the Apple sandbox before submission: tap Restore with an
+ * existing subscription and confirm it restores without a new charge, and with
+ * no prior purchase confirm the plan is left unchanged. See README step 5.
  */
 export function restorePurchases() {
   return new Promise(function (resolve) {
@@ -350,37 +347,45 @@ export function restorePurchases() {
       return;
     }
     // #ifdef APP-PLUS
-    try {
-      if (typeof uni.requestPayment === "function") {
-        uni.requestPayment({
-          provider: "appleiap",
-          orderInfo: {
-            productid: IAP_PRODUCT_IDS.yearly,
-            username: getClientId(),
-            quantity: 1,
-            manualFinishTransaction: false,
-          },
-          success: function () {
+    if (typeof uni.getProvider === "function") {
+      restoreIap()
+        .then(function (res) {
+          const paid = res.transactions.filter(function (t) {
+            return t && (t.transactionState === IAP_STATE.purchased || t.transactionState === IAP_STATE.restored);
+          });
+          const transaction = paid.filter(function (t) { return !!t.transactionReceipt; })[0] || paid[0] || null;
+          const tier = transaction ? tierForProductid((transaction.payment || {}).productid) : null;
+          return finishAll(res).then(function () {
+            if (!transaction) {
+              resolve({ ok: false, status: plan.status, none: true });
+              return;
+            }
+            if (!tier) {
+              resolve({ ok: false, status: plan.status, unknownProduct: true });
+              return;
+            }
+            saveReceipt(transaction);
             const p = getPlan();
             p.status = "paid";
-            if (!p.tier) p.tier = "yearly";
+            p.tier = tier;
             savePlan(p);
-            resolve({ ok: true, status: "paid" });
-          },
-          fail: function (err) {
-            resolve({
-              ok: false,
-              status: plan.status,
-              error: err && (err.errMsg || err.message || "Restore canceled or failed"),
-            });
-          },
+            resolve({ ok: true, status: "paid", tier: tier, restored: paid.length });
+          });
+        })
+        .catch(function (err) {
+          resolve({ ok: false, status: plan.status, error: String(err && err.errMsg ? err.errMsg : err) });
         });
-        return;
-      }
-    } catch (e) {
-      // fall through to the not-restored result below
+      return;
     }
     // #endif
     resolve({ ok: false, status: plan.status });
   });
+}
+
+/** Close everything Apple handed back, recognised or not — an unrecognised
+ *  open order keeps reappearing in every restore and blocks new purchases. */
+function finishAll(res) {
+  return Promise.all(res.transactions.map(function (t) {
+    return finishTransaction({ channel: res.channel, transaction: t });
+  }));
 }

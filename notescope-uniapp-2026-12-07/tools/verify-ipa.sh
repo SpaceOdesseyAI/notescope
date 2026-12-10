@@ -72,8 +72,24 @@ check("原生 IAP 类符号 PGPlatbyIAP", ">=1", str(n_sym), n_sym >= 1)
 
 n_obj = len(re.findall(r'orderInfo:\{', service))
 n_str = len(re.findall(r'orderInfo:"', service))
-check("orderInfo 形态 (Object / 字符串)", "Object>=2 且 字符串=0",
-      "Object=%d 字符串=%d" % (n_obj, n_str), n_obj >= 2 and n_str == 0)
+check("orderInfo 形态 (Object / 字符串)", "Object>=1 且 字符串=0",
+      "Object=%d 字符串=%d" % (n_obj, n_str), n_obj >= 1 and n_str == 0)
+
+# DCloud 的内购流程是 getProvider → requestProduct → requestPayment →
+# finishTransaction；少任何一步都可能让支付表拉不起来，所以按调用逐个查。
+for label, pat in [
+    ("getProvider (取通道)", r'getProvider\('),
+    ("requestProduct (向苹果取商品)", r'requestProduct\('),
+    ("restoreCompletedTransactions (恢复)", r'restoreCompletedTransactions\('),
+    ("finishTransaction (关单)", r'finishTransaction\('),
+]:
+    n = len(re.findall(pat, service))
+    check("IAP 流程 · " + label, ">=1", str(n), n >= 1)
+
+yes = len(re.findall(r'manualFinishTransaction:\s*(?:!0|true)', service))
+no = len(re.findall(r'manualFinishTransaction:\s*(?:!1|false)', service))
+check("手动关单 manualFinishTransaction", "true>=1 且 false=0",
+      "true=%d false=%d" % (yes, no), yes >= 1 and no == 0)
 
 n_tongji = service.count("tongji-collector")
 check("uni统计代码残留", "0", str(n_tongji), n_tongji == 0)

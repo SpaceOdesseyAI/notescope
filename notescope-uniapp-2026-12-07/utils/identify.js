@@ -12,14 +12,15 @@
  * 155-entry catalogue on-device (see utils/catalogue.js).
  *
  * Backend contract (notescope-backend-2026-12-02/server.js, Gemini
- * 3.5 Flash Lite): POST /identify, JSON { image, back?, client_id?,
- * plan? } where image/back are data URLs or raw base64. Returns
+ * 3.5 Flash Lite): POST /identify, JSON { image, back?, client_id?, plan?,
+ * receipt_data? } where image/back are data URLs or raw base64. Returns
  * { ok, country, denomination, currency_code, series_year, seal_color,
  * star_note, variety, confidence, notes, usage }. 429 when the caller's
  * scan limit is reached, 503 when GEMINI_API_KEY is not set.
  */
 import { BACKEND_URL, IDENTIFY_TIMEOUT_MS, IDENTIFY_MIN_CONFIDENCE } from "./config.js";
 import { CATALOG_YEARS, COUNTRY_META, NO_PRICE_COUNTRIES } from "./catalogue.js";
+import { getReceiptData } from "./iap.js";
 
 const CLIENT_ID_KEY = "notescope-client-id";
 
@@ -152,6 +153,10 @@ export function identifyPhoto(opts) {
         back: opts.backDataUrl || undefined,
         client_id: getClientId(),
         plan: opts.planStatus || "free",
+        // Sent in the body, not as X-Receipt-Data: an Apple receipt runs to
+        // tens of KB and nginx would reject the request header before it
+        // reached the app. Only subscribers carry one.
+        receipt_data: opts.planStatus && opts.planStatus !== "free" ? getReceiptData() : "",
       },
       timeout: IDENTIFY_TIMEOUT_MS,
       success: function (res) {

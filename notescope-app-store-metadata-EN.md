@@ -53,7 +53,7 @@ None of these repeat words already in the name or subtitle (`banknote`, `identif
 >
 > Prices are reference ranges, not a formal appraisal or authentication. Actual market value depends on condition, rarity, and the buyer. Always confirm with a qualified dealer before buying or selling.
 >
-> Two plans: $6.99/week with a 3-day free trial, or $39.99/year with a 7-day free trial (Best Value — save 89% vs weekly). Both auto-renewing. Cancel at least 24 hours before your trial ends to avoid being charged. Free users get 3 identifications; trial users get 3 per day; paid subscribers are unlimited. Manage or cancel anytime in iPhone Settings > your name > Subscriptions. Refunds are handled by Apple.
+> Two plans: $6.99/week with a 3-day free trial, or $39.99/year with a 7-day free trial (Best Value — save 89% vs weekly). Both auto-renewing. Cancel at least 24 hours before your trial ends to avoid being charged. Free users get 3 identifications; trial users get 10 per day; paid subscribers are unlimited. Manage or cancel anytime in iPhone Settings > your name > Subscriptions. Refunds are handled by Apple.
 
 Writing rules (do not break them): the first sentence must be the flea-market scenario; the first three lines must carry the core selling points (photo to price, same note same price, dealer buy range). Never write "covers 30,000+ types / 100+ countries" (we have 155 entries, 6 regions) and never write "AI authentication / appraisal" (we give reference prices, not authentication). Keep the price disclaimer sentence. Never name a competitor in store copy.
 
@@ -89,7 +89,7 @@ Shots 3, 4 and 6 are the "worth the premium" story: they answer the competitor's
 | Yearly price / trial | $39.99/year (Best Value: $363.48/year if paid weekly, save $323.49, ~89% off), 7-day free trial (Introductory Offer → Free Trial → 7 Days) |
 | Auto-renew | Yes. Copy already states "cancel at least 24 hours before your trial ends and you won't be charged; refunds are handled by Apple." |
 | Free allowance | 3 identifications total (enforced by the backend), then a subscription is required |
-| Trial allowance | 3 identifications per day during trial (enforced by the backend); unlimited once paid |
+| Trial allowance | 10 identifications per day during trial (enforced by the backend); unlimited once paid |
 
 Prices and trial lengths in review must match the in-app copy and the section 3 description exactly, or Apple will reject the submission.
 
@@ -107,7 +107,7 @@ If the vision backend is not deployed when submitting, replace the first two par
 
 > NoteScope identifies collectible banknotes from a photo. The user takes a photo (or picks one from the library); our server identifies the note with a vision model (Google Gemini) and matches it against our own 155-entry catalog covering the US, UK, Canada, Australia, New Zealand and the Eurozone, then shows a reference price range and a dealer buy range. Prices are reference ranges only and are labeled as such in the app; the app does not claim to authenticate or appraise banknotes.
 >
-> No demo account is needed — the app works without sign-in. The first 3 identifications are free; trial users get 3 identifications per day; paid subscribers are unlimited. Two plans: $6.99/week with a 3-day free trial, or $39.99/year with a 7-day free trial. Trial terms are shown in the app before purchase, and cancellation is via iPhone Settings > Subscriptions.
+> No demo account is needed — the app works without sign-in. The first 3 identifications are free; trial users get 10 identifications per day; paid subscribers are unlimited. Two plans: $6.99/week with a 3-day free trial, or $39.99/year with a 7-day free trial. Trial terms are shown in the app before purchase, and cancellation is via iPhone Settings > Subscriptions.
 >
 > Test tip: use the in-app sample bills to see a full identify → price flow without a physical note.
 
@@ -150,7 +150,7 @@ Lock the rule first: name, subtitle and keywords can only change with a new vers
 - [ ] **No competitor brand words:** no `notesnap`, `coinsnap`, `banksnap`, `notevalue` in name, subtitle, any keyword field or IAP display name (Guideline 2.3.7).
 - [ ] **Description's first three lines sell:** first sentence is the flea-market scenario; the first three lines carry photo-to-price, same note same price, dealer buy range. No "30,000+ types / 100+ countries" (we have 155 entries, 6 regions). No "AI authentication / appraisal".
 - [ ] **Differentiators are in the description:** "Why collectors choose NoteScope" lists the four fixes for the competitor's review complaints (consistent results, dealer buy range, clear trial terms, top candidates instead of guessing) plus six-region coverage, each verifiable, with no competitor brand named.
-- [ ] **Subscriptions match the copy:** both prices, both trial lengths and the limits (free 3, trial 3/day, paid unlimited) match the in-app copy and the section 3 description exactly.
+- [ ] **Subscriptions match the copy:** both prices, both trial lengths and the limits (free 3, trial 10/day, paid unlimited) match the in-app copy and the section 3 description exactly.
 - [ ] **Screenshots follow the decision flow:** snap → result spec sheet → dealer buy range → same result every time → collection → six-region coverage; one big headline per shot, readable as a thumbnail. Shots 3, 4 and 6 are the "worth the premium" case.
 
 ---

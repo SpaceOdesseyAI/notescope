@@ -3,7 +3,7 @@
     "appid" : "__UNI__71AF24D",
     "description" : "NoteScope — Banknote Identifier. Snap a banknote, get its reference value in seconds. Catalog of 155 collectible varieties across the US, UK, Canada, Australia, New Zealand and the Eurozone. Prices come from the on-device catalog, never from the AI.",
     "versionName" : "1.0.0",
-    "versionCode" : 102,
+    "versionCode" : 103,
     "vueVersion" : "3",
     "uniStatistics" : {
         "enable" : false
