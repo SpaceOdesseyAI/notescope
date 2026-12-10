@@ -2,13 +2,13 @@
 # Redeploy the NoteScope vision backend to the production box and restart it.
 #
 #   ./deploy.sh              deploy server.js as it is
-#   ./deploy.sh 20           first set the free-plan total to 20 identifications,
+#   ./deploy.sh 3           first set the free-plan total to 3 identifications,
 #                            then deploy (the number is written into server.js,
 #                            so the repo and the box keep the same limit)
 #
 # Only if the machine you run this from has no ssh key on the box:
 #
-#   NS_SSH_PW='<root password>' ./deploy.sh 20
+#   NS_SSH_PW='<root password>' ./deploy.sh 3
 #
 # What it does, in order: optionally rewrites FREE_TOTAL_LIMIT in server.js,
 # backs up the files currently running on the server, uploads server.js +

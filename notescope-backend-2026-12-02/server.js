@@ -114,7 +114,7 @@ const CONFIG = {
   appleSharedSecret: readEnvSecret(process.env.APPLE_SHARED_SECRET),
 };
 
-const FREE_TOTAL_LIMIT = 5; // free users: 5 identifications total
+const FREE_TOTAL_LIMIT = 3; // free users: 3 identifications total
 const TRIAL_DAILY_LIMIT = 10; // trial users: 10 identifications per day
 const MODEL_URL_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models/";

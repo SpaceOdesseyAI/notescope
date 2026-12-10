@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Change the free-identification allowance in ONE step.
 #
-#   ./set-free.sh 20
+#   ./set-free.sh 3
 #
 # The limit is enforced in two places that do not see each other, so changing
-# only one leaves the App saying "N of 20 left" while the server counts down a
+# only one leaves the App saying "N of 3 left" while the server counts down a
 # different number. This writes the same value into both:
 #
 #   notescope-backend-2026-12-02/server.js              FREE_TOTAL_LIMIT
@@ -26,7 +26,7 @@ PLAN="$APP_DIR/utils/plan.js"
 N="${1:-}"
 
 if [ -z "$N" ]; then
-  echo "usage: $0 <free-identification-count>     e.g. $0 20"
+  echo "usage: $0 <free-identification-count>     e.g. $0 3"
   exit 1
 fi
 case "$N" in
