@@ -25,7 +25,7 @@ collection sheet removed from Scan) — see §2.
 | `utils/catalogue.js` | **155-entry price catalog, extracted verbatim from v8** (US 27, UK 23, Canada 25, Australia 20, NZ 22, Eurozone 38) + matching/pricing helpers |
 | `utils/config.js` | `BACKEND_URL` (empty placeholder), IAP product ids, policy URLs (placeholders) |
 | `utils/identify.js` | AI flow: POST photo to `BACKEND_URL/identify`, normalize Gemini fields, fall back to manual check |
-| `utils/plan.js` | Free 3 total / trial 10-per-day / paid unlimited; trial start via Apple IAP; restore |
+| `utils/plan.js` | Free 3 total / trial 3-per-day / paid unlimited; trial start via Apple IAP; restore |
 | `utils/review.js` | Review prompt: once per day max, only after a successful identification; opens the App Store write-review page (needs `APP_STORE_ID` in `config.js`) |
 | `utils/collection.js` | On-device collection (uni storage + `uni.saveFile` for photos) |
 | `utils/format.js` | Locale-aware price/date formatting (`Intl`) — display only, amounts never change |
@@ -191,7 +191,7 @@ still appears only when the free count is exhausted, as before.
    - On the 3rd (last free) identification's result screen, a
      "Start 3-Day Free Trial" button sits directly beneath the
      dealer-buy range (the last row of the spec table), with the line
-     "10 identifications a day during the trial · unlimited once
+     "3 identifications a day during the trial · unlimited once
      subscribed · cancel anytime".
    - The result itself is never blocked or hidden. Re-checking the
      same photo never consumes again, so the notice state simply

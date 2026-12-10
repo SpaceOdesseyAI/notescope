@@ -30,8 +30,8 @@
  *                       502 when the Gemini call fails.
  *
  * Scan limits (server-side, keyed by client_id the app sends):
- *   plan=free   -> 6 identifications TOTAL per client id, then 429
- *   plan=trial  -> 10 identifications per day per client id
+ *   plan=free   -> 3 identifications TOTAL per client id, then 429
+ *   plan=trial  -> 3 identifications per day per client id
  *   plan=paid   -> unlimited
  *   plan missing -> treated as free.
  * Limits are enforced per client id and persisted to a JSON usage file
@@ -115,7 +115,7 @@ const CONFIG = {
 };
 
 const FREE_TOTAL_LIMIT = 3; // free users: 3 identifications total
-const TRIAL_DAILY_LIMIT = 10; // trial users: 10 identifications per day
+const TRIAL_DAILY_LIMIT = 3; // trial users: 3 identifications per day
 const MODEL_URL_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models/";
 

@@ -221,7 +221,7 @@
           </view>
           <view class="trial-inline trial-inline-cta" v-if="trialNotice === 'last-free'">
             <button class="btn btn-primary" @click="openSubscribe('last-free')">Start 3-Day Free Trial</button>
-            <view class="trial-inline-sub">10/day in trial · Unlimited when subscribed</view>
+            <view class="trial-inline-sub">3/day in trial · Unlimited when subscribed</view>
           </view>
           <view class="spec-note" v-if="result.note">{{ result.note }}</view>
           <view :class="result.verdictCls" v-if="result.verdictTitle"><text class="verdict-b">{{ result.verdictTitle }}</text>{{ result.verdictText }}</view>
@@ -294,7 +294,7 @@
         <text class="chev">›</text>
       </view>
       <view v-if="showPlans">
-        <view class="lede">Two plans, same access. Free: 3 total · Trial: 10/day · Subscribed: unlimited.</view>
+        <view class="lede">Two plans, same access. Free: 3 total · Trial: 3/day · Subscribed: unlimited.</view>
         <view class="plan-now">{{ planNowText }}</view>
         <view class="trial-cta">
           <button class="btn btn-primary" @click="openSubscribe('plans')">View Plans &amp; Pricing</button>

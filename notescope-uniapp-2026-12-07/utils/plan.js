@@ -3,7 +3,7 @@
  * v8 web preview (localStorage -> uni storage; same keys, same rules).
  *
  *   Free:  3 identifications in total.
- *   Trial (either plan): up to 10 identifications per day.
+ *   Trial (either plan): up to 3 identifications per day.
  *   Paid:  unlimited.
  *   One identification = one NEW front photo; re-checking the same photo
  *   (same content fingerprint) never counts again.
@@ -15,10 +15,11 @@
  * before this can charge anything.
  */
 import { IAP_PRODUCT_IDS } from "./config.js";
+import { getClientId } from "./identify.js";
 
 export const PLAN_KEY = "notescope-plan-v1";
 export const FREE_LIMIT = 3;
-export const TRIAL_DAILY_LIMIT = 10;
+export const TRIAL_DAILY_LIMIT = 3;
 
 export const PLANS = {
   weekly: { label: "Weekly", price: "$6.99/week", trialDays: 3, btn: "Start 3-Day Free Trial" },
@@ -150,7 +151,7 @@ export function freeRemaining() {
   return plan.serverRemaining >= 0 ? Math.min(local, plan.serverRemaining) : local;
 }
 
-function trialLimit() {
+export function trialLimit() {
   const plan = getPlan();
   return plan.serverTrialTotal > 0 ? plan.serverTrialTotal : TRIAL_DAILY_LIMIT;
 }
@@ -300,7 +301,12 @@ export function startTrial(tier) {
       if (typeof uni.requestPayment === "function") {
         uni.requestPayment({
           provider: "appleiap",
-          orderInfo: IAP_PRODUCT_IDS[tier],
+          orderInfo: {
+            productid: IAP_PRODUCT_IDS[tier],
+            username: getClientId(),
+            quantity: 1,
+            manualFinishTransaction: false,
+          },
           success: function () {
             activateLocally(false);
           },
@@ -348,7 +354,12 @@ export function restorePurchases() {
       if (typeof uni.requestPayment === "function") {
         uni.requestPayment({
           provider: "appleiap",
-          orderInfo: IAP_PRODUCT_IDS.yearly,
+          orderInfo: {
+            productid: IAP_PRODUCT_IDS.yearly,
+            username: getClientId(),
+            quantity: 1,
+            manualFinishTransaction: false,
+          },
           success: function () {
             const p = getPlan();
             p.status = "paid";
